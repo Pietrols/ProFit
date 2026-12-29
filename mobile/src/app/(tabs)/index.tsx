@@ -11,12 +11,13 @@ import { useMe } from '@/features/auth/AuthProvider';
 import { formatHomeDate, greetingFor } from '@/features/home/greeting';
 import { NextTargets } from '@/features/progression/NextTargets';
 import { SyncBanner } from '@/features/sync/SyncBanner';
+import { HabitCard } from '@/features/habit/HabitCard';
+import { useStreaks } from '@/features/streaks/useStreaks';
 import { HubTile } from '@/features/home/HubTile';
 import { TodayCard } from '@/features/home/TodayCard';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { AppText } from '@/ui/AppText';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
 import { Screen } from '@/ui/Screen';
 
 export default function HomeScreen() {
@@ -26,6 +27,7 @@ export default function HomeScreen() {
   const now = new Date();
   const plans = usePlans();
   const library = useExerciseLibrary();
+  const streaks = useStreaks();
   const plan = plans.data ? activePlan(plans.data.plans) : null;
   const workouts = useWorkoutOverview(plan?.id ?? null, !!plans.data);
   if (
@@ -96,26 +98,10 @@ export default function HomeScreen() {
         />
       ) : null}
 
-      <Card>
-        <AppText variant="label" color="accent2">
-          Every day
-        </AppText>
-        <AppText variant="title">Daily habit</AppText>
-        {plans.data.habit.length ? (
-          plans.data.habit.map((id, index) => (
-            <AppText key={`${index}/${id}`}>
-              {library.find(id)?.name ?? 'Exercise no longer in your library'}
-            </AppText>
-          ))
-        ) : (
-          <AppText color="text2">Add exercises for a routine you want to see every day.</AppText>
-        )}
-        <Button
-          label="Edit daily habit"
-          variant="secondary"
-          onPress={() => router.push('/plans/habit')}
-        />
-      </Card>
+      <HabitCard
+        streaks={streaks}
+        nameOf={(id) => library.find(id)?.name ?? 'Exercise no longer in your library'}
+      />
       <View style={{ gap: space.md }}>
         <View style={{ flexDirection: 'row', gap: space.md }}>
           <HubTile
@@ -137,8 +123,8 @@ export default function HomeScreen() {
           <HubTile
             icon="stats-chart-outline"
             label="Progress"
-            value="0"
-            hint="day streak"
+            value={String(streaks.data?.training.count ?? 0)}
+            hint={streaks.data?.training.count === 1 ? 'workout in a row' : 'workouts in a row'}
             onPress={() => router.push('/progress')}
           />
           <HubTile
