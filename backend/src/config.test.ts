@@ -25,6 +25,7 @@ describe('database and auth settings', () => {
     DATABASE_URL: 'postgres://u:p@db:5432/profit',
     JWT_SECRET: 'x'.repeat(40),
     GOOGLE_CLIENT_IDS: 'web-client.apps.googleusercontent.com',
+    SUPPORT_EMAIL: 'help@example.com',
   };
 
   it('uses local development defaults outside production', () => {
@@ -40,12 +41,19 @@ describe('database and auth settings', () => {
     expect(c.googleClientIds).toEqual(['web-client.apps.googleusercontent.com']);
   });
 
-  it.each(['DATABASE_URL', 'JWT_SECRET', 'GOOGLE_CLIENT_IDS'])(
+  it.each(['DATABASE_URL', 'JWT_SECRET', 'GOOGLE_CLIENT_IDS', 'SUPPORT_EMAIL'])(
     'refuses to start in production without %s',
     (key) => {
       expect(() => loadConfig({ ...production, [key]: undefined })).toThrow(new RegExp(key));
     },
   );
+
+  it('wants the AI company named before a coach can run in production', () => {
+    const coach = { COACH_BASE_URL: 'https://ai.example/v1', COACH_MODEL: 'm' };
+    expect(() => loadConfig({ ...production, ...coach })).toThrow(/COACH_PROVIDER_NAME/);
+    const named = { ...production, ...coach, COACH_PROVIDER_NAME: 'Example AI' };
+    expect(loadConfig(named).COACH_PROVIDER_NAME).toBe('Example AI');
+  });
 
   it('refuses a short signing secret in production', () => {
     expect(() => loadConfig({ ...production, JWT_SECRET: 'short' })).toThrow(/JWT_SECRET/);
