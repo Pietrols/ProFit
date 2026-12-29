@@ -8,6 +8,7 @@ import type { Db } from './db/client.js';
 import { requireAuth } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errors.js';
 import { authRouter } from './routes/auth.js';
+import { communityRouter } from './routes/community.js';
 import { healthRouter } from './routes/health.js';
 import { mediaStore, type MediaStore } from './media/store.js';
 import { mediaRouter } from './routes/media.js';
@@ -68,6 +69,8 @@ export function createApp(config: Config, logger: Logger, deps: AppDeps): Expres
     requireAuth(config.JWT_SECRET, now),
     mediaRouter(deps.db, deps.media ?? mediaStore(config.MEDIA_DIR)),
   );
+
+  app.use('/community', requireAuth(config.JWT_SECRET, now), communityRouter(deps.db, now));
 
   app.use(notFoundHandler);
   app.use(errorHandler(logger));
