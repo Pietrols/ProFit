@@ -41,8 +41,7 @@ export default function HabitEditor() {
     <Screen title="Daily habit">
       <SyncBanner />
       <AppText color="text2">
-        A routine outside your plan, shown every day. Completion logging arrives with workouts and
-        streaks.
+        A routine outside your plan, shown every day. Tick it off on Home to build a streak.
       </AppText>
       <Button
         label="Add habit exercise"
