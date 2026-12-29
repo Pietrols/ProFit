@@ -16,7 +16,7 @@ import { Card } from '@/ui/Card';
 import { EmptyState } from '@/ui/EmptyState';
 import { Screen } from '@/ui/Screen';
 
-export default function ProgressScreen() {
+export default function WeightScreen() {
   const { colors, space } = useAppTheme();
   const snapshot = useAuth();
   const unitSystem =
@@ -131,7 +131,7 @@ export default function ProgressScreen() {
         <EmptyState
           icon="scale-outline"
           title="No weigh-ins yet"
-          message="Your weigh-ins appear here and sync to every phone you sign in on. Charts arrive once there is a week or two of data."
+          message="Your weigh-ins appear here and sync to every phone you sign in on.."
         />
       )}
 

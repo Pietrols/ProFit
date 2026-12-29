@@ -21,7 +21,14 @@ export function formatWeight(kg: number, system: UnitSystem): string {
 export function formatLoad(kg: number, system: UnitSystem): string {
   const value =
     system === 'imperial' ? Math.round(kgToLb(kg) * 10) / 10 : Math.round(kg * 100) / 100;
-  return `${value} ${unitLabel(system)}`;
+  return `${grouped(value)} ${unitLabel(system)}`;
+}
+
+// 29475 reads as 29,475.
+export function grouped(value: number): string {
+  const [whole, decimals] = String(value).split('.');
+  const text = whole!.replace(/\B(?=(\d{3})+$)/g, ',');
+  return decimals ? `${text}.${decimals}` : text;
 }
 
 // The value to prefill an input with, in the user's units.

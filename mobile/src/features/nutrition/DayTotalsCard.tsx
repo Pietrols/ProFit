@@ -106,9 +106,7 @@ function TargetNote({ target }: { target: CalorieTarget | null }) {
           label={target.missing.every((item) => item === 'weight') ? 'Log weight' : 'Add details'}
           variant="secondary"
           onPress={() =>
-            router.push(
-              target.missing.every((item) => item === 'weight') ? '/progress' : '/profile',
-            )
+            router.push(target.missing.every((item) => item === 'weight') ? '/weight' : '/profile')
           }
         />
       </>
