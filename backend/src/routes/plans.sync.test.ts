@@ -5,6 +5,7 @@ import type { GoogleVerifier } from '../auth/google.js';
 import { loadConfig } from '../config.js';
 import { unauthorized } from '../lib/errors.js';
 import { createLogger } from '../lib/logger.js';
+import { planExerciseRecord } from '../sync/collections.js';
 import { openTestDatabase, resetTables } from '../test/db.js';
 const database = openTestDatabase();
 const rejectGoogle: GoogleVerifier = async () => {
@@ -35,9 +36,14 @@ const records = () => ({
       targetDistanceMetres: null,
       restSeconds: 90,
       logFields: ['reps', 'weight', 'RPE', 'notes'],
+      targetWeightKg: 60,
+      progression: { rule: 'weight', step: 2.5, repMin: null, repMax: null },
     },
   ],
   daily_habit: [{ ...sync(4), exerciseIds: ['Plank', 'Barbell_Squat'] }],
+  habit_logs: [
+    { ...sync(5), date: '2026-10-08', targetIds: ['Plank', 'Barbell_Squat'], doneIds: ['Plank'] },
+  ],
 });
 async function signIn(email = 'peter@example.com') {
   return (await request(app).post('/auth/dev').send({ email })).body.session.accessToken as string;
@@ -57,9 +63,9 @@ describe('plans sync', () => {
     const result = await push(token, records());
     expect(result.status).toBe(200);
     expect(result.body.rejected).toEqual([]);
-    expect(result.body.applied).toHaveLength(4);
+    expect(result.body.applied).toHaveLength(5);
     expect((await pull(token)).body.changes).toMatchObject(records());
-    expect((await push(token, records())).body.ignored).toHaveLength(4);
+    expect((await push(token, records())).body.ignored).toHaveLength(5);
   });
   it('rejects invalid rows without blocking valid ones', async () => {
     const token = await signIn();
@@ -89,8 +95,8 @@ describe('plans sync', () => {
         })),
       ]),
     );
-    expect((await push(token, deleted)).body.applied).toHaveLength(4);
-    expect((await push(token, records())).body.ignored).toHaveLength(4);
+    expect((await push(token, deleted)).body.applied).toHaveLength(5);
+    expect((await push(token, records())).body.ignored).toHaveLength(5);
     expect((await pull(token)).body.changes).toMatchObject(deleted);
   });
   it('isolates users and prevents ownership theft', async () => {
@@ -103,7 +109,7 @@ describe('plans sync', () => {
         rows.map((row) => ({ ...row, updatedAt: '2026-10-08T09:45:00.000Z' })),
       ]),
     );
-    expect((await push(b, newer)).body.ignored).toHaveLength(4);
+    expect((await push(b, newer)).body.ignored).toHaveLength(5);
     const result = await pull(b);
     for (const key of Object.keys(records())) expect(result.body.changes[key]).toEqual([]);
     expect((await pull(a)).body.changes).toMatchObject(records());
@@ -126,5 +132,18 @@ describe('plans sync', () => {
       expect(page.body.hasMore).toBe(i < 3);
     }
     expect(new Set(seen).size).toBe(4);
+  });
+});
+
+describe('progression rules on the wire', () => {
+  const accepts = (progression: unknown) =>
+    planExerciseRecord.safeParse({ ...records().plan_exercises[0], progression }).success;
+  it('needs a step for load and time, and two rep counts for a range', () => {
+    expect(accepts(null)).toBe(true);
+    expect(accepts({ rule: 'range', step: 2.5, repMin: 8, repMax: 12 })).toBe(true);
+    expect(accepts({ rule: 'range', step: 0, repMin: 8, repMax: 12 })).toBe(true);
+    expect(accepts({ rule: 'range', step: 2.5, repMin: 12, repMax: 8 })).toBe(false);
+    expect(accepts({ rule: 'weight', step: 0, repMin: null, repMax: null })).toBe(false);
+    expect(accepts({ rule: 'time', step: 5, repMin: 8, repMax: null })).toBe(false);
   });
 });

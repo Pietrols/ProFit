@@ -6,6 +6,7 @@ import {
   isoTime,
   name,
   syncFields,
+  targetWeightKg,
 } from './wireFields.js';
 
 // Mirrored in mobile/src/features/workouts/model.ts.
@@ -21,6 +22,7 @@ export const workoutSnapshot = z
           exerciseId,
           name,
           ...exerciseTargetFields,
+          targetWeightKg: targetWeightKg.optional(),
         }),
       )
       .max(100),

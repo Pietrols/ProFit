@@ -172,6 +172,7 @@ describe('sync', () => {
     const nothingNew = await pullAs(token, cursor);
     expect(nothingNew.body).toEqual({
       changes: {
+        habit_logs: [],
         weight_entries: [],
         custom_exercises: [],
         exercise_favourites: [],
