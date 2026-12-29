@@ -31,6 +31,12 @@ const EnvSchema = z
     AUTH_DEV_LOGIN: flag,
     // Folder for uploaded images (exercise photos). Back it up with the database.
     MEDIA_DIR: z.string().min(1).default('./data/media'),
+    // AI coach: any provider with a "chat completions" endpoint. Leave the address or model empty to
+    // run without a coach. The key may be empty for a self-hosted model.
+    COACH_BASE_URL: z.union([z.literal(''), z.url()]).default(''),
+    COACH_MODEL: z.string().trim().default(''),
+    COACH_API_KEY: z.string().trim().default(''),
+    COACH_DAILY_LIMIT: z.coerce.number().int().min(1).max(1000).default(30),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;

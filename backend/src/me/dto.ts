@@ -23,6 +23,8 @@ export function profileDto(profile: Profile) {
     limitations: profile.limitations,
     nutritionDepth: profile.nutritionDepth,
     calorieTarget: profile.calorieTarget,
+    coachEnabled: profile.coachEnabled,
+    coachTone: profile.coachTone,
     onboardingStatus: profile.onboardingStatus,
     updatedAt: profile.updatedAt.toISOString(),
   };
