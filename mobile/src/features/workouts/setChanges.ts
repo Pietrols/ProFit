@@ -1,5 +1,6 @@
 import { LOG_FIELDS } from '../plans/types';
 import { setInput, validateSet, validTime } from './model';
+import { logsSides } from './sides';
 import { validateStableSetRecord } from './structureModel';
 import type { WorkoutResult } from './structureTypes';
 import type { SetValues } from './types';
@@ -36,7 +37,10 @@ export function setRevision(record: SetRecord): string {
           ],
         ]
       : [null, null, null]),
-    LOG_FIELDS.map((field) => record.values[field] ?? null),
+    LOG_FIELDS.flatMap((field) => (field === 'sides' ? [] : [record.values[field] ?? null])),
+    ...(logsSides(record.logFields)
+      ? [record.values.repsLeft ?? null, record.values.repsRight ?? null]
+      : []),
   ]);
 }
 export class SetConflictError extends Error {

@@ -51,6 +51,8 @@ export const workoutSessionRecord = z
   );
 export const setValues = z.strictObject({
   reps: z.number().int().min(0).max(1000).optional(),
+  repsLeft: z.number().int().min(0).max(1000).optional(),
+  repsRight: z.number().int().min(0).max(1000).optional(),
   weight: z.number().min(0).max(2000).optional(),
   time: z.number().min(0).max(86400).optional(),
   distance: z.number().min(0).max(1000000).optional(),
@@ -60,8 +62,19 @@ export const setValues = z.strictObject({
   done: z.boolean().optional(),
 });
 type SetData = { values: z.infer<typeof setValues>; logFields: readonly string[] };
+const sideFields = ['repsLeft', 'repsRight'];
+// With 'sides', reps is the lower of left and right, or absent until both are recorded.
+function sidesMatch({ values, logFields }: SetData): boolean {
+  if (!logFields.includes('sides')) return true;
+  const { reps, repsLeft, repsRight } = values;
+  const partial = repsLeft === undefined || repsRight === undefined;
+  return reps === (partial ? undefined : Math.min(repsLeft, repsRight));
+}
 export const valuesMatchFields = (set: SetData) =>
-  Object.keys(set.values).every((key) => set.logFields.includes(key));
+  sidesMatch(set) &&
+  Object.keys(set.values).every((key) =>
+    set.logFields.includes(sideFields.includes(key) ? 'sides' : key),
+  );
 export const hasSetResult = (set: Pick<SetData, 'values'>) =>
   Object.values(set.values).some(
     (value) =>

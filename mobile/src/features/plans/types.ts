@@ -7,6 +7,7 @@ export const LOG_FIELDS = [
   'RPE',
   'notes',
   'done',
+  'sides',
 ] as const;
 export type LogField = (typeof LOG_FIELDS)[number];
 export type Shape = 'cycle' | 'weekly';
