@@ -705,7 +705,7 @@ Copying creates new ids for everything, including custom exercises and their pho
 or deletion by the author change nothing. Copies start inactive. Limits: 31 days, 40 exercises a
 day, 50 custom exercises, 20 shares a day.
 
-## D71. Moderation is still missing on purpose
+## D71. Moderation is still missing on purpose (replaced by D77)
 SPEC section 5 leaves reporting and review tools to v2 and says they must exist before the community
 opens beyond the founding gym. That still holds. Google Play also expects apps with user content to
 offer reporting and blocking, so this has to be settled before a public store release (see the
@@ -757,3 +757,24 @@ What is still flagged in the app: glob, minimatch, uuid and Zod 3 are used only 
 linting. `decode-uri-component` ships in the app through Expo Router: a badly made link could freeze
 the app until it is closed, and could not read or change anything. The fix comes with Expo SDK 58, which
 is the first upgrade to make after launch.
+
+## D77. Report and block come forward from v2
+SPEC section 5 left moderation for v2, but the goal of Phase 11 is Google Play, which asks apps with user
+content for rules, reporting and blocking, and apps with AI answers for a way to flag one. The smallest
+version is built. A moderator uses a script on the server; a review screen stays in v2. Someone removed by
+a moderator can still start again with a new Google account: that also waits for v2.
+
+## D78. Errors go to our own server log
+No outside crash service and no new dependency. The app sends the error type, code location, version and
+phone type. Messages are sent only for error types whose text the JavaScript engine writes, because other
+messages may quote the user. Crashes in native code and promises nobody handles are not covered: Android
+vitals shows the first kind. Production code locations are minified, so keep the source map of each build.
+
+## D79. Deleting an account is immediate
+There is no waiting period and no undo. Every request checks that the account still exists, one lookup by
+key, so other phones are signed out at once. They keep their local copy until the app is removed, and the
+screen says so. Backups hold the data for up to 30 more days.
+
+## D80. Limits live in memory
+60 sign-in calls a minute per address and 300 requests a minute per person. One server process runs, so
+no shared store is needed. If there are ever two, this has to move to the database.

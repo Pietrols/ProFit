@@ -35,3 +35,18 @@ smallest honest version comes forward, and the review queue stays in v2:
 App name and package id (locked at the first Play upload), a support email, the AI provider, the
 server and its domain, signing, the Play Console, testers, and the real-phone checks in
 `docs/PHONE_TEST.md`.
+
+## Summary, 29 December 2026
+
+Everything in the table above is built, with no new dependency. Two accounts went through it in a browser
+against the real backend and PostgreSQL: agree to the rules, share, report, block and unblock, save a copy,
+delete the account, see its share disappear for the other person, and sign in again to an empty app. The
+sync test stops the app at every database call, with the last request sent and not sent; it was checked by
+planting two bugs, and it caught both. The built server ran in production mode without developer tools,
+and the backup and restore scripts put deleted data back. Decisions: D76 to D80.
+
+**Not tested:** the Docker images (they could not be downloaded here), the folder picker and photo export on
+a phone, a crash report from a real crash, and every line of `docs/PHONE_TEST.md`.
+
+**Not done, needs Peter:** 11.4 (name, package id, signing) and the closed test itself, so the phase's
+done-when is not met yet. `docs/RELEASE.md` is the path to it.
