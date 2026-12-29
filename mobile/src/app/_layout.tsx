@@ -12,6 +12,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo } from 'react';
 import { AuthProvider, useArea } from '@/features/auth/AuthProvider';
+import { BrokenScreen } from '@/features/problems/BrokenScreen';
+import { ProblemReports, watchForProblems } from '@/features/problems/ProblemReports';
 import { Reminders } from '@/features/reminders/Reminders';
 import { SyncProvider } from '@/features/sync/SyncProvider';
 import { WorkoutAlerts } from '@/features/workouts/WorkoutAlerts';
@@ -19,6 +21,9 @@ import { ThemeProvider, useAppTheme } from '@/theme/ThemeProvider';
 import { fontFamilies } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
+watchForProblems();
+
+export { BrokenScreen as ErrorBoundary };
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -34,6 +39,7 @@ export default function RootLayout() {
   return (
     <ThemeProvider>
       <AuthProvider>
+        <ProblemReports />
         <SyncProvider>
           <WorkoutAlerts>
             <Reminders>
