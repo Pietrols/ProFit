@@ -710,3 +710,39 @@ SPEC section 5 leaves reporting and review tools to v2 and says they must exist 
 opens beyond the founding gym. That still holds. Google Play also expects apps with user content to
 offer reporting and blocking, so this has to be settled before a public store release (see the
 release checklist in Phase 11).
+
+## D72. Which AI provider: Groq to start, Peter decides
+The adapter speaks the common chat completions format, so this is a setting, not a commitment. Prices
+found on 29 December 2026 in US dollars per million tokens (read / written). They come from price
+comparison sites, because the providers' own pages could not be opened during this work: check the
+provider's page before paying.
+
+| Provider and model | Price | Fit |
+|---|---|---|
+| Groq `openai/gpt-oss-120b` | 0.33 / 0.71 | Fast, open model, free tier of about 1,000 requests a day |
+| Groq `openai/gpt-oss-20b` | 0.17 / 0.36 | Cheaper, weaker at long plans |
+| DeepSeek `deepseek-flash` | 0.15 / 0.60, double at peak hours | Cheap, slower at peak |
+| Gemini 2.5 Flash-Lite | 0.10 / 0.40 | Cheapest paid; the free tier may train on what people write |
+| Ollama on our own server | server cost only | Most private, needs far more memory than a small server has |
+
+A question sends roughly 2,000 tokens and gets back 300, so about 0.001 dollars on the first row; a
+plan is a few times that. The recommendation is Groq's 120B model on the free tier while the gym
+tests, then a small prepaid balance. A free tier that trains on personal training and health notes is
+ruled out. Before launch, read the chosen provider's data terms and name it in the privacy policy.
+
+## D73. The coach proposes, the phone decides
+The server never writes to plans or logs. A plan proposal is saved through the same code as a copied
+community plan, inactive, with the app's own progression rules. A review change is applied only if the
+exercise is still exactly as it was when the review was made. The coach has no field for weights: the
+progression engine owns those. Ideas turned down are kept on the phone (last 30) and sent along so
+they are not repeated.
+
+## D74. Check-ins are asked for, not automatic
+The daily check-in and weekly summary appear when the user taps, and are kept for that day. An
+automatic message each morning would send records and spend a request for people who never read it.
+The optional reminder does the nudging. Chat history stays on the phone; the last eight turns go
+along with a new question.
+
+## D75. The coach's daily limit counts answers, not attempts
+Thirty requests a person a day by default (`COACH_DAILY_LIMIT`), counted in the database before the
+call and given back if the provider fails. The day changes at midnight UTC, 02:00 in Zambia.
