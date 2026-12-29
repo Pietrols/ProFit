@@ -7,6 +7,7 @@ import { workoutPrefill } from '@/features/workouts/workoutPrefill';
 import { structuredWorkoutResults } from '@/features/workouts/structuredResults';
 import { chooseWorkoutSlot } from '@/features/workouts/workoutSelection';
 import { SessionExercises } from '@/features/workouts/SessionExercises';
+import { AlertStatus } from '@/features/notifications/AlertStatus';
 import { DraftSetForm } from '@/features/workouts/DraftSetForm';
 import { draftResultRevision } from '@/features/workouts/draftRecord';
 import { TimerControls } from '@/features/workouts/TimerControls';
@@ -394,25 +395,17 @@ function Workout({
               resume={() => fire(() => saveTimer(timer ? resumeTimer(timer, Date.now()) : null))}
               clear={() => fire(() => saveTimer(null))}
             />
-            <AppText variant="caption" color="text2">
-              Rest alerts use your phone notifications. Silent mode and phone settings can suppress
-              or delay them.
-            </AppText>
             {alertError ? <AppText color="caution">{alertError}</AppText> : null}
-            <Button
-              label="Enable rest alerts"
-              variant="secondary"
-              disabled={busy || !ready}
-              onPress={() =>
-                fire(async () => {
-                  try {
-                    await enable();
-                    await alerts.update(user, session.id, timer);
-                  } catch (e) {
-                    report(e);
-                  }
-                })
-              }
+            <AlertStatus
+              busy={busy || !ready}
+              enable={async () => {
+                try {
+                  await enable();
+                  await alerts.update(user, session.id, timer);
+                } catch (e) {
+                  report(e);
+                }
+              }}
             />
           </Card>
         </>

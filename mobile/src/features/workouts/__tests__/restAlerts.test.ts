@@ -117,7 +117,7 @@ describe('scheduled rest alerts', () => {
     const { alerts, port, pending } = fixture();
     await alerts.setUser('u');
     port.permitted = async () => false;
-    await expect(alerts.update('u', 's', timer())).rejects.toThrow('Background alerts are off');
+    await expect(alerts.update('u', 's', timer())).rejects.toThrow('Rest alerts are off');
     expect(pending.size).toBe(0);
     port.permitted = async () => true;
     await alerts.update('u', 's', timer());
