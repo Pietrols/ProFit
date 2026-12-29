@@ -25,7 +25,17 @@ export type Targets = {
   targetTimeSeconds: number | null;
   targetDistanceMetres: number | null;
 };
+// How an exercise moves forward. null means the user does not want suggestions.
+// step is kilograms for load and seconds for time.
+export type Progression = {
+  rule: 'weight' | 'range' | 'time';
+  step: number;
+  repMin: number | null;
+  repMax: number | null;
+};
 export type PlanExerciseInput = Targets & {
+  targetWeightKg: number | null;
+  progression: Progression | null;
   dayId: string;
   exerciseId: string;
   position: number;

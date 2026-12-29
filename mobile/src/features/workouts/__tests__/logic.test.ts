@@ -113,6 +113,8 @@ describe('workout snapshots and targets', () => {
     targetTimeSeconds: null,
     targetDistanceMetres: null,
     restSeconds: 60,
+    targetWeightKg: null,
+    progression: null,
     logFields: ['reps', 'weight'],
   });
   it('sorts by position and id, scopes by day and copies selected fields', () => {

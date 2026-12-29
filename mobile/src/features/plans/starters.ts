@@ -1,6 +1,7 @@
 import type { Database } from '../../lib/db/database';
 import { builtInExercise } from '../exercises/library';
 import { defaultLogFields } from './logic';
+import { defaultProgression } from './progressionRules';
 import { saveDay, savePlan, savePlanExercise } from './plans';
 export type StarterExercise = { exerciseId: string; sets: number; reps?: number; time?: number };
 export type StarterDay = { name: string; exercises: StarterExercise[] };
@@ -192,6 +193,11 @@ export async function copyStarter(
             targetDistanceMetres: null,
             restSeconds: 60,
             logFields: defaultLogFields(builtInExercise(exercise.exerciseId)!.tracking),
+            targetWeightKg: null,
+            progression: defaultProgression(
+              builtInExercise(exercise.exerciseId)!.tracking,
+              exercise.reps ?? null,
+            ),
           },
           now,
         );

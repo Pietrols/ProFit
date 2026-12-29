@@ -64,6 +64,7 @@ export function sessionSnapshot(
             targetTimeSeconds: e.targetTimeSeconds,
             targetDistanceMetres: e.targetDistanceMetres,
             logFields: [...e.logFields],
+            targetWeightKg: e.targetWeightKg,
           };
         }),
   };
@@ -163,7 +164,7 @@ export function prefillFromSets(
     time: targets.targetTimeSeconds,
     distance: targets.targetDistanceMetres,
     rest: exercise.restSeconds,
-    weight: null,
+    weight: exercise.targetWeightKg ?? null,
   };
   for (const field of ['reps', 'weight', 'time', 'distance', 'rest'] as const) {
     if (!exercise.logFields.includes(field)) continue;
