@@ -1,0 +1,62 @@
+# ProFit on one server: database, API and a web server that gets its own HTTPS certificate.
+# Run from this folder with: docker compose up -d --build
+name: profit
+
+x-logging: &logging
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "5" }
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: profit
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in deploy/.env}
+      POSTGRES_DB: profit
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U profit"]
+      interval: 5s
+      retries: 10
+    <<: *logging
+
+  api:
+    build: ../backend
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://profit:${DB_PASSWORD}@db:5432/profit
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in deploy/.env}
+      GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_IDS:?set GOOGLE_CLIENT_IDS in deploy/.env}
+      SUPPORT_EMAIL: ${SUPPORT_EMAIL:?set SUPPORT_EMAIL in deploy/.env}
+      PUBLISHER_NAME: ${PUBLISHER_NAME:-ProFit}
+      TRUST_PROXY: "1"
+      COACH_BASE_URL: ${COACH_BASE_URL:-}
+      COACH_MODEL: ${COACH_MODEL:-}
+      COACH_API_KEY: ${COACH_API_KEY:-}
+      COACH_PROVIDER_NAME: ${COACH_PROVIDER_NAME:-}
+      COACH_DAILY_LIMIT: ${COACH_DAILY_LIMIT:-30}
+    volumes:
+      - media:/data/media
+    <<: *logging
+
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in deploy/.env}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    <<: *logging
+
+volumes:
+  db:
+  media:
+  certificates:
