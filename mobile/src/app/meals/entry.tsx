@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
+import { EstimateFood } from '@/features/coach/EstimateFood';
 import { EntryForm, type EntryDraft } from '@/features/nutrition/EntryForm';
 import { getEntry } from '@/features/nutrition/foods';
 import { MEALS, type EntryInput, type Meal, type MealEntry } from '@/features/nutrition/model';
@@ -40,10 +41,16 @@ function NewEntry({ date, meal }: { date: string; meal: Meal }) {
   const { usual, save } = useSave();
   const { depth } = useNutritionProfile();
   const [draft, setDraft] = useState<EntryDraft | null>(null);
+  const [note, setNote] = useState('');
   const day = formatDay(date, localDay(new Date()));
   if (draft)
     return (
       <Screen title={draft.food?.name || 'New food'} eyebrow={day}>
+        {draft.source === 'estimate' ? (
+          <AppText color="text2">
+            This is an estimate by the coach, so check the numbers. {note}
+          </AppText>
+        ) : null}
         <EntryForm start={draft} date={date} depth={depth} isNew save={save} />
         <Button
           label="Choose a different food"
@@ -59,6 +66,12 @@ function NewEntry({ date, meal }: { date: string; meal: Meal }) {
         onPress={() =>
           setDraft({ meal, quantity: 1, food: null, usualFoodId: null, source: 'manual' })
         }
+      />
+      <EstimateFood
+        choose={(food, explanation) => {
+          setNote(explanation);
+          setDraft({ meal, quantity: 1, food, usualFoodId: null, source: 'estimate' });
+        }}
       />
       {usual.error ? <AppText color="caution">{usual.error}</AppText> : null}
       {usual.data ? (
