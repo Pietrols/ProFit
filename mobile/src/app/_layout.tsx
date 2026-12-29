@@ -98,7 +98,9 @@ function ThemedNavigation() {
           <Stack.Screen name="plans/day" options={{ title: 'Day editor' }} />
           <Stack.Screen name="progress" options={{ title: 'Progress' }} />
           <Stack.Screen name="weight" options={{ title: 'Body weight' }} />
-          <Stack.Screen name="coach" options={{ title: 'Coach' }} />
+          <Stack.Screen name="coach/index" options={{ title: 'Coach' }} />
+          <Stack.Screen name="coach/plan" options={{ title: 'Coach' }} />
+          <Stack.Screen name="coach/review" options={{ title: 'Coach' }} />
           <Stack.Screen name="meals/entry" options={{ title: 'Food' }} />
           <Stack.Screen name="meals/usual" options={{ title: 'Usual foods' }} />
           <Stack.Screen name="meals/calendar" options={{ title: 'Calendar' }} />
