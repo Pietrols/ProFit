@@ -12,6 +12,8 @@ import { formatHomeDate, greetingFor } from '@/features/home/greeting';
 import { NextTargets } from '@/features/progression/NextTargets';
 import { dayTotals, showAmount } from '@/features/nutrition/totals';
 import { useNutritionDay } from '@/features/nutrition/useNutrition';
+import { CelebrationCard } from '@/features/progress/CelebrationCard';
+import { useMilestones } from '@/features/progress/useMilestones';
 import { SyncBanner } from '@/features/sync/SyncBanner';
 import { HabitCard } from '@/features/habit/HabitCard';
 import { useStreaks } from '@/features/streaks/useStreaks';
@@ -30,6 +32,7 @@ export default function HomeScreen() {
   const plans = usePlans();
   const library = useExerciseLibrary();
   const streaks = useStreaks();
+  const { celebration, acknowledge } = useMilestones(streaks);
   const food = useNutritionDay(localDay(new Date()));
   const plan = plans.data ? activePlan(plans.data.plans) : null;
   const workouts = useWorkoutOverview(plan?.id ?? null, !!plans.data);
@@ -67,6 +70,9 @@ export default function HomeScreen() {
   return (
     <Screen eyebrow={formatHomeDate(now)} title={greetingFor(now.getHours(), me?.user.displayName)}>
       <SyncBanner />
+      {celebration ? (
+        <CelebrationCard milestone={celebration} dismiss={() => void acknowledge()} />
+      ) : null}
       {!day
         ? workouts.data.active.map((session) => (
             <Button
