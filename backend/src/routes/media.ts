@@ -64,8 +64,9 @@ export function mediaRouter(db: Db, store: MediaStore): Router {
   router.get('/:id', async (req, res) => {
     const { id } = parseInput(Params, req.params);
     const [row] = await db.select().from(media).where(eq(media.id, id));
-    const own = row?.userId === currentUserId(res);
-    if (!row || (!own && !(await isPublicMedia(db, id)))) throw notFound('No such image.');
+    const viewer = currentUserId(res);
+    const own = row?.userId === viewer;
+    if (!row || (!own && !(await isPublicMedia(db, viewer, id)))) throw notFound('No such image.');
     const bytes = await store.read(row.userId, id, row.fileRevision).catch(() => null);
     if (!bytes) throw notFound('No such image.');
     // Someone else's photo is kept only briefly, so going private takes effect soon.

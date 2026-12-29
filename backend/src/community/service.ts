@@ -1,6 +1,7 @@
-import { and, count, desc, eq, gte, ilike, inArray, or, sql, type SQL } from 'drizzle-orm';
+import { and, count, desc, eq, gte, ilike, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
 import type { Db } from '../db/client.js';
 import {
+  blocks,
   communityProfiles,
   follows,
   media,
@@ -19,10 +20,24 @@ import type { Bundle, FeedQuery, ProfileInput, ShareInput } from './schemas.js';
 export const FEED_PAGE = 20;
 const SHARES_PER_DAY = 20;
 
+const notBlocked = (viewer: string): SQL =>
+  sql`NOT EXISTS (SELECT 1 FROM ${blocks} WHERE (${blocks.blockerId} = ${viewer} AND ${blocks.blockedId} = ${communityProfiles.userId}) OR (${blocks.blockerId} = ${communityProfiles.userId} AND ${blocks.blockedId} = ${viewer}))`;
+const shownTo = (viewer: string): SQL =>
+  and(
+    eq(communityProfiles.isPublic, true),
+    isNull(communityProfiles.removedAt),
+    notBlocked(viewer),
+  )!;
 const visibleTo = (viewer: string): SQL =>
-  or(eq(communityProfiles.isPublic, true), eq(communityProfiles.userId, viewer))!;
+  or(shownTo(viewer), eq(communityProfiles.userId, viewer))!;
 
-const EMPTY_PROFILE = { isPublic: false, showGoal: false, bio: '', photoId: null };
+const EMPTY_PROFILE = {
+  isPublic: false,
+  showGoal: false,
+  bio: '',
+  photoId: null,
+  rulesAccepted: false,
+};
 
 export async function getOwnProfile(db: Db, userId: string) {
   const [row] = await db
@@ -31,6 +46,7 @@ export async function getOwnProfile(db: Db, userId: string) {
       showGoal: communityProfiles.showGoal,
       bio: communityProfiles.bio,
       photoId: communityProfiles.photoId,
+      rulesAccepted: sql<boolean>`${communityProfiles.rulesAcceptedAt} IS NOT NULL`,
     })
     .from(communityProfiles)
     .where(eq(communityProfiles.userId, userId));
@@ -38,14 +54,24 @@ export async function getOwnProfile(db: Db, userId: string) {
 }
 
 export async function saveOwnProfile(db: Db, userId: string, input: ProfileInput, now: Date) {
-  if (input.photoId) await requireOwnMedia(db, userId, [input.photoId]);
+  const { rulesAccepted, ...fields } = input;
+  if (fields.photoId) await requireOwnMedia(db, userId, [fields.photoId]);
+  const [current] = await db
+    .select({ at: communityProfiles.rulesAcceptedAt, removedAt: communityProfiles.removedAt })
+    .from(communityProfiles)
+    .where(eq(communityProfiles.userId, userId));
+  if (fields.isPublic && current?.removedAt)
+    throw new AppError(403, 'PROFILE_REMOVED', 'This profile broke the community rules.');
+  // The first agreement is the one that counts, so its date is never moved.
+  const values = {
+    ...fields,
+    rulesAcceptedAt: current?.at ?? (rulesAccepted ? now : null),
+    updatedAt: now,
+  };
   await db
     .insert(communityProfiles)
-    .values({ userId, ...input, updatedAt: now })
-    .onConflictDoUpdate({
-      target: communityProfiles.userId,
-      set: { ...input, updatedAt: now },
-    });
+    .values({ userId, ...values })
+    .onConflictDoUpdate({ target: communityProfiles.userId, set: values });
   return getOwnProfile(db, userId);
 }
 
@@ -231,7 +257,7 @@ export async function setFollow(db: Db, viewer: string, personId: string, on: bo
 
 // Whether someone else may read a photo: it is a public profile picture, or part of a share whose
 // author is public. Both checks require the photo to belong to that same person.
-export async function isPublicMedia(db: Db, mediaId: string): Promise<boolean> {
+export async function isPublicMedia(db: Db, viewer: string, mediaId: string): Promise<boolean> {
   const [profile] = await db
     .select({ id: media.id })
     .from(media)
@@ -240,7 +266,7 @@ export async function isPublicMedia(db: Db, mediaId: string): Promise<boolean> {
     .where(
       and(
         eq(media.id, mediaId),
-        eq(communityProfiles.isPublic, true),
+        shownTo(viewer),
         or(eq(communityProfiles.photoId, media.id), sql`${shareMedia.shareId} IS NOT NULL`),
       ),
     )

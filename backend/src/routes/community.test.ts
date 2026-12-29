@@ -43,6 +43,7 @@ async function person(name: string) {
       showGoal: false,
       bio: '',
       photoId: null,
+      rulesAccepted: isPublic,
       ...extra,
     });
   return { id: signedIn.body.user.id as string, token, call, visibility };

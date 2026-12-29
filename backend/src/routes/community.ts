@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { feedQuery, profileInput, shareInput } from '../community/schemas.js';
+import * as safety from '../community/safety.js';
+import { feedQuery, profileInput, reportInput, shareInput } from '../community/schemas.js';
 import * as community from '../community/service.js';
 import type { Db } from '../db/client.js';
 import { parseInput } from '../lib/validation.js';
@@ -50,6 +51,22 @@ export function communityRouter(db: Db, now: () => Date): Router {
   });
   router.delete('/people/:id/follow', async (req, res) => {
     res.json(await community.setFollow(db, currentUserId(res), idOf(req.params), false));
+  });
+
+  router.get('/blocks', async (_req, res) => {
+    res.json({ people: await safety.listBlocked(db, currentUserId(res)) });
+  });
+  router.put('/people/:id/block', async (req, res) => {
+    await safety.setBlock(db, currentUserId(res), idOf(req.params), true);
+    res.status(204).end();
+  });
+  router.delete('/people/:id/block', async (req, res) => {
+    await safety.setBlock(db, currentUserId(res), idOf(req.params), false);
+    res.status(204).end();
+  });
+  router.post('/reports', async (req, res) => {
+    await safety.report(db, currentUserId(res), parseInput(reportInput, req.body), now());
+    res.status(204).end();
   });
   return router;
 }
