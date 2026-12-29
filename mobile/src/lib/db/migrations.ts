@@ -1,4 +1,5 @@
 import type { Migration } from './database';
+import { NUTRITION_V10 } from './nutritionV10';
 import { timeSqlV1 } from './timeSql';
 import { WORKOUT_HISTORY_V6 } from './workoutHistoryV6';
 import { WORKOUT_HISTORY_V7 } from './workoutHistoryV7';
@@ -149,4 +150,5 @@ CREATE INDEX workout_sessions_completion ON workout_sessions (user_id, plan_id, 
       CREATE INDEX habit_logs_user_dirty ON habit_logs (user_id, dirty);
     `,
   },
+  { version: 10, sql: NUTRITION_V10 },
 ];
