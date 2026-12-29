@@ -8,6 +8,7 @@ import { structuredWorkoutResults } from '@/features/workouts/structuredResults'
 import { chooseWorkoutSlot } from '@/features/workouts/workoutSelection';
 import { SessionExercises } from '@/features/workouts/SessionExercises';
 import { AlertStatus } from '@/features/notifications/AlertStatus';
+import { NextTargets } from '@/features/progression/NextTargets';
 import { DraftSetForm } from '@/features/workouts/DraftSetForm';
 import { FinishWorkout } from '@/features/workouts/FinishWorkout';
 import { progressLine, routineLine } from '@/features/workouts/progressWords';
@@ -439,6 +440,15 @@ function Workout({
           ) : null}
         </Card>
       )}
+      {session.status === 'completed' && !session.snapshot.restDay ? (
+        <NextTargets
+          dayId={session.dayId}
+          units={units}
+          nameOf={(id) =>
+            session.snapshot.exercises.find((row) => row.exerciseId === id)?.name ?? 'Exercise'
+          }
+        />
+      ) : null}
       {!active || confirm ? <SessionComparison detail={current} units={units} /> : null}
       <LoggedSets
         user={user}
