@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { AppText } from '@/ui/AppText';
 import { Button } from '@/ui/Button';
 import type { Plan, PlanDay, PlanExercise } from '../plans/types';
+import { RestDayAction } from './RestDayAction';
 import type { WorkoutOverviewState } from './useWorkoutOverview';
 export function StartWorkout({
   plan,
@@ -56,18 +57,13 @@ export function StartWorkout({
           More active workouts are saved. Finish or abandon these before starting another.
         </AppText>
       ) : null}
-      {!active.length ? (
+      {!active.length && day.restDay ? (
+        <RestDayAction plan={plan} day={day} workouts={workouts} />
+      ) : null}
+      {!active.length && !day.restDay ? (
         <Button
-          label={
-            workouts.data === null
-              ? 'Loading workouts'
-              : day.restDay
-                ? 'Record rest day'
-                : 'Start workout'
-          }
-          disabled={
-            busy || !workouts.data || !!workouts.error || (!day.restDay && exercises.length === 0)
-          }
+          label={workouts.data === null ? 'Loading workouts' : 'Start workout'}
+          disabled={busy || !workouts.data || !!workouts.error || exercises.length === 0}
           onPress={() => void start()}
         />
       ) : null}

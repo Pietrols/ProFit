@@ -1,10 +1,9 @@
-import { StartWorkout } from '@/features/workouts/StartWorkout';
 import { lastCompletion } from '@/features/workouts/logic';
 import { useWorkoutOverview } from '@/features/workouts/useWorkoutOverview';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { useExerciseLibrary } from '@/features/exercises/useExerciseLibrary';
-import { activePlan, targetSummary, todaysDay } from '@/features/plans/logic';
+import { activePlan, todaysDay } from '@/features/plans/logic';
 import { PlanState } from '@/features/plans/PlanState';
 import { usePlans } from '@/features/plans/usePlans';
 import { localDay } from '@/lib/dates';
@@ -12,6 +11,7 @@ import { useMe } from '@/features/auth/AuthProvider';
 import { formatHomeDate, greetingFor } from '@/features/home/greeting';
 import { SyncBanner } from '@/features/sync/SyncBanner';
 import { HubTile } from '@/features/home/HubTile';
+import { TodayCard } from '@/features/home/TodayCard';
 import { useAppTheme } from '@/theme/ThemeProvider';
 import { AppText } from '@/ui/AppText';
 import { Button } from '@/ui/Button';
@@ -76,66 +76,13 @@ export default function HomeScreen() {
           More active workouts are saved. Finish or abandon these before starting another.
         </AppText>
       ) : null}
-      <Card>
-        <AppText variant="label" color="accent">
-          Today
-        </AppText>
-        <AppText variant="title">{plan ? (day?.name ?? 'Rest day') : 'No active plan'}</AppText>
-        {plan ? (
-          <>
-            <AppText color="text2">
-              {plan.name} · {plan.difficulty}
-            </AppText>
-            {!day || day.restDay ? (
-              <AppText color="text2">
-                No training scheduled today. Your daily habit is still here.
-              </AppText>
-            ) : (
-              <>
-                {!exercises.length ? (
-                  <AppText color="text2">Add exercises and targets to this day.</AppText>
-                ) : (
-                  exercises.map((exercise) => (
-                    <View key={exercise.id}>
-                      <AppText variant="bodyStrong">
-                        {library.find(exercise.exerciseId)?.name ??
-                          'Exercise no longer in your library'}
-                      </AppText>
-                      <AppText color="text2">{targetSummary(exercise, plan.difficulty)}</AppText>
-                    </View>
-                  ))
-                )}
-              </>
-            )}
-            <>
-              {day ? (
-                <StartWorkout
-                  plan={plan}
-                  day={day}
-                  exercises={exercises}
-                  names={new Map(library.exercises.map((e) => [e.id, e.name]))}
-                  workouts={workouts}
-                />
-              ) : null}
-            </>
-            <Button
-              label="View today's day"
-              onPress={() =>
-                day
-                  ? router.push({ pathname: '/plans/day', params: { id: day.id } })
-                  : router.push({ pathname: '/plans/form', params: { id: plan.id } })
-              }
-            />
-          </>
-        ) : (
-          <>
-            <AppText color="text2">
-              Choose a starter plan or make your own. Activate it to see your next day here.
-            </AppText>
-            <Button label="Pick a starter plan" onPress={() => router.push('/plans')} />
-          </>
-        )}
-      </Card>
+      <TodayCard
+        plan={plan}
+        day={day}
+        exercises={exercises}
+        library={library}
+        workouts={workouts}
+      />
 
       <Card>
         <AppText variant="label" color="accent2">
