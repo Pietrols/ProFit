@@ -224,6 +224,25 @@ it('bounds SQLite parameters for large effective exercise lists without losing r
   const read = vi.spyOn(db, 'all');
   expect(await readPerformedExerciseHistory(db, user, current, exercises, [])).toEqual([]);
   const requests = read.mock.calls.flatMap(([, params]) => params!.slice(3));
-  expect(requests).toHaveLength(600 * 4 * 2);
+  expect(requests).toHaveLength(600 * 4 * 3);
   expect(read.mock.calls.every(([, params]) => params!.length <= 999)).toBe(true);
+});
+
+it('keeps per-side results apart from two-handed results of the same exercise', async () => {
+  const db = await testDatabase();
+  const together = workout(1, 0, 5);
+  const oneSide = workout(2, 10, 15);
+  oneSide.snapshot.exercises[0]!.logFields = ['reps', 'weight', 'sides'];
+  const current = workout(3, 20, null);
+  current.snapshot.exercises[0]!.logFields = ['reps', 'weight', 'sides'];
+  await index(db, [
+    { session: together, logs: [log(together, 0, 1, { reps: 8, weight: 60 })] },
+    {
+      session: oneSide,
+      logs: [log(oneSide, 0, 11, { repsLeft: 9, repsRight: 8, reps: 8, weight: 20 })],
+    },
+  ]);
+  const candidate = log(current, 0, 21, { repsLeft: 8, repsRight: 8, reps: 8, weight: 24 });
+  const history = await readExerciseHistory(db, user, current, [candidate]);
+  expect(history.map((row) => row.log.values.weight)).toEqual([20]);
 });
