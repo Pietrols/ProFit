@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
 import express, { Router } from 'express';
 import { z } from 'zod';
+import { isPublicMedia } from '../community/service.js';
 import type { Db } from '../db/client.js';
 import { media } from '../db/schema.js';
 import { AppError, badRequest, notFound } from '../lib/errors.js';
@@ -59,15 +60,18 @@ export function mediaRouter(db: Db, store: MediaStore): Router {
     },
   );
 
-  // Only the owner can read an image for now; shared plans make some public in Phase 9.
+  // The owner can always read an image. Others can only while its owner shows it publicly.
   router.get('/:id', async (req, res) => {
     const { id } = parseInput(Params, req.params);
     const [row] = await db.select().from(media).where(eq(media.id, id));
-    if (!row || row.userId !== currentUserId(res)) throw notFound('No such image.');
+    const own = row?.userId === currentUserId(res);
+    if (!row || (!own && !(await isPublicMedia(db, id)))) throw notFound('No such image.');
     const bytes = await store.read(row.userId, id, row.fileRevision).catch(() => null);
     if (!bytes) throw notFound('No such image.');
+    // Someone else's photo is kept only briefly, so going private takes effect soon.
+    const maxAge = own ? 86400 : 300;
     res
-      .set({ 'Content-Type': row.contentType, 'Cache-Control': 'private, max-age=86400' })
+      .set({ 'Content-Type': row.contentType, 'Cache-Control': `private, max-age=${maxAge}` })
       .send(bytes);
   });
 
