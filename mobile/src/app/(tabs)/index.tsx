@@ -10,6 +10,8 @@ import { localDay } from '@/lib/dates';
 import { useMe } from '@/features/auth/AuthProvider';
 import { formatHomeDate, greetingFor } from '@/features/home/greeting';
 import { NextTargets } from '@/features/progression/NextTargets';
+import { dayTotals, showAmount } from '@/features/nutrition/totals';
+import { useNutritionDay } from '@/features/nutrition/useNutrition';
 import { SyncBanner } from '@/features/sync/SyncBanner';
 import { HabitCard } from '@/features/habit/HabitCard';
 import { useStreaks } from '@/features/streaks/useStreaks';
@@ -28,6 +30,7 @@ export default function HomeScreen() {
   const plans = usePlans();
   const library = useExerciseLibrary();
   const streaks = useStreaks();
+  const food = useNutritionDay(localDay(new Date()));
   const plan = plans.data ? activePlan(plans.data.plans) : null;
   const workouts = useWorkoutOverview(plan?.id ?? null, !!plans.data);
   if (
@@ -114,7 +117,7 @@ export default function HomeScreen() {
           <HubTile
             icon="restaurant-outline"
             label="Meals"
-            value="0"
+            value={showAmount(dayTotals(food.data?.entries ?? []).amounts.kcal)}
             hint="kcal logged today"
             onPress={() => router.navigate('/food')}
           />
