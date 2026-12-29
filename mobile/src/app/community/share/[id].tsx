@@ -6,6 +6,7 @@ import { BundleView } from '@/features/community/BundleView';
 import { copyShare } from '@/features/community/copyShare';
 import { OnlineNotice } from '@/features/community/OnlineNotice';
 import { PersonRow } from '@/features/community/PersonRow';
+import { SafetyCard } from '@/features/community/SafetyCard';
 import { shareFacts } from '@/features/community/ShareCard';
 import { useCommunityApi, useOnline } from '@/features/community/useOnline';
 import { useExerciseLibrary } from '@/features/exercises/useExerciseLibrary';
@@ -139,7 +140,9 @@ function SharedPlan({ share, update }: { share: Share; update: (patch: Partial<S
             />
           )}
         </Card>
-      ) : null}
+      ) : (
+        <SafetyCard subject={{ kind: 'share', targetId: share.id }} person={share.author} />
+      )}
     </Screen>
   );
 }
