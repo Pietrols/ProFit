@@ -43,6 +43,8 @@ const coachProviderFrom = (config: Config): CoachProvider | null =>
 export function createApp(config: Config, logger: Logger, deps: AppDeps): Express {
   const app = express();
   const now = deps.now ?? (() => new Date());
+  const signedIn = requireAuth(deps.db, config.JWT_SECRET, now);
+  const store = deps.media ?? mediaStore(config.MEDIA_DIR);
 
   app.disable('x-powered-by');
   app.use(helmet());
@@ -75,19 +77,15 @@ export function createApp(config: Config, logger: Logger, deps: AppDeps): Expres
       devLogin: config.AUTH_DEV_LOGIN,
     }),
   );
-  app.use('/me', requireAuth(config.JWT_SECRET, now), meRouter(deps.db, now));
-  app.use('/sync', requireAuth(config.JWT_SECRET, now), syncRouter(deps.db, now));
-  app.use(
-    '/media',
-    requireAuth(config.JWT_SECRET, now),
-    mediaRouter(deps.db, deps.media ?? mediaStore(config.MEDIA_DIR)),
-  );
+  app.use('/me', signedIn, meRouter({ db: deps.db, store, now }));
+  app.use('/sync', signedIn, syncRouter(deps.db, now));
+  app.use('/media', signedIn, mediaRouter(deps.db, store));
 
-  app.use('/community', requireAuth(config.JWT_SECRET, now), communityRouter(deps.db, now));
+  app.use('/community', signedIn, communityRouter(deps.db, now));
 
   app.use(
     '/coach',
-    requireAuth(config.JWT_SECRET, now),
+    signedIn,
     coachRouter({
       db: deps.db,
       provider: deps.coach === undefined ? coachProviderFrom(config) : deps.coach,

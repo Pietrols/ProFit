@@ -1,4 +1,4 @@
-import { and, asc, eq, getTableColumns, gt, sql } from 'drizzle-orm';
+import { and, asc, eq, getTableColumns, gt, isNull, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import type { Db } from '../db/client.js';
 import type { weightEntries } from '../db/schema.js';
@@ -125,6 +125,17 @@ export async function pull(
     cursor: page.length ? page[page.length - 1]!.version : since,
     hasMore: items.length > limit,
   };
+}
+
+// One person's current records of one kind, for their data export. Deleted records are left out.
+export async function readCollection(db: Db, userId: string, name: CollectionName) {
+  const { table, toWire } = specOf(name);
+  const rows = await db
+    .select()
+    .from(table)
+    .where(and(eq(table.userId, userId), isNull(table.deletedAt)))
+    .orderBy(asc(table.version));
+  return rows.map(toWire);
 }
 
 // SET col = excluded.col for each listed property of the table.
