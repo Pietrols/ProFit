@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { OnlineNotice } from '@/features/community/OnlineNotice';
 import { PersonPhoto } from '@/features/community/PersonRow';
+import { SafetyCard } from '@/features/community/SafetyCard';
 import { ShareCard } from '@/features/community/ShareCard';
 import { useCommunityApi, useOnline } from '@/features/community/useOnline';
 import { GOAL_OPTIONS, labelFor } from '@/features/profile/labels';
@@ -87,6 +88,9 @@ export default function PersonScreen() {
       {shares.map((share) => (
         <ShareCard key={share.id} share={share} showAuthor={false} />
       ))}
+      {person.mine ? null : (
+        <SafetyCard subject={{ kind: 'person', targetId: person.id }} person={person} />
+      )}
     </Screen>
   );
 }
