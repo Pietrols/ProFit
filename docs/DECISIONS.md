@@ -746,3 +746,14 @@ along with a new question.
 ## D75. The coach's daily limit counts answers, not attempts
 Thirty requests a person a day by default (`COACH_DAILY_LIMIT`), counted in the database before the
 call and given back if the provider fails. The day changes at midnight UTC, 02:00 in Zambia.
+
+## D76. Library warnings before release (29 December 2026)
+The backend took the patched Zod, body-parser and qs releases and now reports no known problems. In the
+app only five build and network helpers were moved to patched versions inside their allowed ranges
+(node-forge, cross-spawn, ws, semver, terser). `npm audit fix` was tried and undone: it pulled SDK 58
+copies of the router and screens in beside the SDK 57 ones, which breaks native builds.
+
+What is still flagged in the app: glob, minimatch, uuid and Zod 3 are used only while building or
+linting. `decode-uri-component` ships in the app through Expo Router: a badly made link could freeze
+the app until it is closed, and could not read or change anything. The fix comes with Expo SDK 58, which
+is the first upgrade to make after launch.
