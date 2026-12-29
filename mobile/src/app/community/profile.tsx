@@ -2,8 +2,10 @@ import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { useMe } from '@/features/auth/AuthProvider';
 import type { PublicProfile } from '@/features/community/api';
+import { BlockedPeople } from '@/features/community/BlockedPeople';
 import { OnlineNotice } from '@/features/community/OnlineNotice';
 import { PersonPhoto } from '@/features/community/PersonRow';
+import { COMMUNITY_RULES } from '@/features/community/rules';
 import { useCommunityApi, useOnline } from '@/features/community/useOnline';
 import { pickPhoto } from '@/features/media/pickPhoto';
 import { useSyncContext } from '@/features/sync/SyncProvider';
@@ -11,6 +13,7 @@ import { messageFor } from '@/lib/api/errors';
 import { AppText } from '@/ui/AppText';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { CheckRow } from '@/ui/CheckRow';
 import { Screen } from '@/ui/Screen';
 import { SwitchRow } from '@/ui/SwitchRow';
 import { TextField } from '@/ui/TextField';
@@ -26,6 +29,7 @@ export default function PublicProfileScreen() {
       ) : (
         <OnlineNotice state={state} retry={() => void state.refresh()} />
       )}
+      <BlockedPeople />
     </Screen>
   );
 }
@@ -35,6 +39,7 @@ function ProfileEditor({ start }: { start: PublicProfile }) {
   const { photos } = useSyncContext();
   const { me } = useMe();
   const [form, setForm] = useState(start);
+  const [agreedBefore, setAgreedBefore] = useState(start.rulesAccepted);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; bad: boolean } | null>(null);
   if (!me) return <AppText color="text2">Your profile has not reached this phone yet.</AppText>;
@@ -66,6 +71,7 @@ function ProfileEditor({ start }: { start: PublicProfile }) {
       await photos.uploadPending(user.id);
       const saved = await api.saveProfile({ ...form, bio: form.bio.trim() });
       setForm(saved);
+      setAgreedBefore(saved.rulesAccepted);
       return saved.isPublic
         ? 'Saved. People can find you now.'
         : 'Saved. Nobody else can see your profile or what you shared.';
@@ -79,6 +85,24 @@ function ProfileEditor({ start }: { start: PublicProfile }) {
         disabled={busy}
         onChange={(isPublic) => setForm({ ...form, isPublic })}
       />
+      {form.isPublic && !agreedBefore ? (
+        <>
+          <AppText variant="title">Community rules</AppText>
+          {COMMUNITY_RULES.map((rule) => (
+            <AppText key={rule}>• {rule}</AppText>
+          ))}
+          <AppText color="text2">
+            Anyone can report what breaks them. We can remove it, and hide a profile that keeps
+            doing it.
+          </AppText>
+          <CheckRow
+            label="I will follow the community rules"
+            checked={form.rulesAccepted}
+            disabled={busy}
+            onChange={(rulesAccepted) => setForm({ ...form, rulesAccepted })}
+          />
+        </>
+      ) : null}
       <View style={{ alignItems: 'flex-start' }}>
         <PersonPhoto
           person={{ name: user.displayName, avatarUrl: user.avatarUrl, photoId: form.photoId }}
@@ -124,7 +148,11 @@ function ProfileEditor({ start }: { start: PublicProfile }) {
           {message.text}
         </AppText>
       ) : null}
-      <Button label={busy ? 'Saving' : 'Save'} disabled={busy} onPress={() => void save()} />
+      <Button
+        label={busy ? 'Saving' : 'Save'}
+        disabled={busy || (form.isPublic && !form.rulesAccepted)}
+        onPress={() => void save()}
+      />
     </Card>
   );
 }

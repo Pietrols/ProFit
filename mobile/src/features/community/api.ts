@@ -24,7 +24,14 @@ export type PublicProfile = {
   showGoal: boolean;
   bio: string;
   photoId: string | null;
+  rulesAccepted: boolean;
 };
+export type ReportReason = 'offensive' | 'unsafe' | 'spam' | 'other';
+// A share or a person is on the server. A coach answer is only on this phone, so its text goes along.
+export type ReportSubject =
+  { kind: 'share' | 'person'; targetId: string } | { kind: 'coach'; text: string };
+export type Report = ReportSubject & { id: string; reason: ReportReason; note: string };
+export type BlockedPerson = { id: string; name: string };
 export type Person = Author & {
   bio: string;
   goal: Goal | null;
@@ -65,4 +72,8 @@ export const communityApi = (api: ApiClient) => ({
     api.get<{ person: Person; shares: ShareSummary[] }>(`/community/people/${id}`),
   follow: (id: string, on: boolean) =>
     api.request<{ following: boolean }>(on ? 'PUT' : 'DELETE', `/community/people/${id}/follow`),
+  blocked: () => api.get<{ people: BlockedPerson[] }>('/community/blocks'),
+  block: (id: string, on: boolean) =>
+    api.request<void>(on ? 'PUT' : 'DELETE', `/community/people/${id}/block`),
+  report: (report: Report) => api.post<void>('/community/reports', report),
 });
