@@ -15,6 +15,7 @@ import { useNutritionDay } from '@/features/nutrition/useNutrition';
 import { CelebrationCard } from '@/features/progress/CelebrationCard';
 import { useMilestones } from '@/features/progress/useMilestones';
 import { SyncBanner } from '@/features/sync/SyncBanner';
+import { CheckInCard } from '@/features/coach/CheckInCard';
 import { HabitCard } from '@/features/habit/HabitCard';
 import { useStreaks } from '@/features/streaks/useStreaks';
 import { HubTile } from '@/features/home/HubTile';
@@ -111,6 +112,7 @@ export default function HomeScreen() {
         streaks={streaks}
         nameOf={(id) => library.find(id)?.name ?? 'Exercise no longer in your library'}
       />
+      <CheckInCard kind="daily" />
       <View style={{ gap: space.md }}>
         <View style={{ flexDirection: 'row', gap: space.md }}>
           <HubTile
