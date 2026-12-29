@@ -9,6 +9,7 @@ import {
   pgEnum,
   pgSequence,
   pgTable,
+  primaryKey,
   real,
   smallint,
   text,
@@ -335,4 +336,88 @@ export const sessionItems = pgTable(
     exercise: jsonb('exercise').notNull(),
   },
   (t) => [index('session_items_user_version_idx').on(t.userId, t.version)],
+);
+
+// Community tables are server-only: they are read online and never synced to phones.
+// No row, or is_public false, means the person cannot be found by anyone else.
+export const communityProfiles = pgTable('community_profiles', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  isPublic: boolean('is_public').notNull().default(false),
+  showGoal: boolean('show_goal').notNull().default(false),
+  bio: text('bio').notNull().default(''),
+  photoId: uuid('photo_id').references(() => media.id, { onDelete: 'set null' }),
+  ...timestamps,
+});
+
+// A frozen copy of a plan or one workout. The phone makes the id, so a retry never posts twice.
+export const shares = pgTable(
+  'shares',
+  {
+    id: uuid('id').primaryKey(),
+    authorId: uuid('author_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: ['plan', 'workout'] }).notNull(),
+    title: text('title').notNull(),
+    note: text('note').notNull(),
+    content: jsonb('content').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, precision: 3 }).notNull(),
+  },
+  (t) => [
+    index('shares_created_idx').on(t.createdAt, t.id),
+    index('shares_author_idx').on(t.authorId, t.createdAt),
+  ],
+);
+
+// The photos a share lets other people read.
+export const shareMedia = pgTable(
+  'share_media',
+  {
+    shareId: uuid('share_id')
+      .notNull()
+      .references(() => shares.id, { onDelete: 'cascade' }),
+    mediaId: uuid('media_id')
+      .notNull()
+      .references(() => media.id, { onDelete: 'cascade' }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.shareId, t.mediaId] }),
+    index('share_media_media_idx').on(t.mediaId),
+  ],
+);
+
+export const shareLikes = pgTable(
+  'share_likes',
+  {
+    shareId: uuid('share_id')
+      .notNull()
+      .references(() => shares.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.shareId, t.userId] }),
+    index('share_likes_user_idx').on(t.userId),
+  ],
+);
+
+export const follows = pgTable(
+  'follows',
+  {
+    followerId: uuid('follower_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    followedId: uuid('followed_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.followerId, t.followedId] }),
+    index('follows_followed_idx').on(t.followedId),
+  ],
 );
