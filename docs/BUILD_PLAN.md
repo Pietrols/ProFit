@@ -205,16 +205,16 @@ Done when: a second account finds a shared plan, copies it, and the copy stays u
 
 Done when: a coach plan uses only library exercises, applies only after approval, and the app runs with the coach off.
 
-- [ ] 10.1 Write `docs/phases/PHASE_10.md`. Compare providers by cost, log the choice in DECISIONS,
+- [x] 10.1 Write `docs/phases/PHASE_10.md`. Compare providers by cost, log the choice in DECISIONS,
   and ask Peter before adding any SDK. All AI calls go through the backend, never the phone.
-- [ ] 10.2 Backend adapter interface with a fake provider for tests; per-user rate limits; coach
+- [x] 10.2 Backend adapter interface with a fake provider for tests; per-user rate limits; coach
   on or off setting.
-- [ ] 10.3 Q&A grounded in the user's own data (summarised server side).
-- [ ] 10.4 Plan from chat: output validated with Zod, every exercise id checked against the
+- [x] 10.3 Q&A grounded in the user's own data (summarised server side).
+- [x] 10.4 Plan from chat: output validated with Zod, every exercise id checked against the
   library, shown as a proposal, applied only on approval.
-- [ ] 10.5 Review and propose changes with reasons from the log; macro estimate from a food name;
+- [x] 10.5 Review and propose changes with reasons from the log; macro estimate from a food name;
   daily check-in and weekly summary; tone choice.
-- [ ] 10.6 Done-when check including the app fully working with the coach off, summary, PR, stop.
+- [x] 10.6 Done-when check including the app fully working with the coach off, summary, PR, stop.
 
 ## Phase 11: Hardening and release (`feat/release`)
 
