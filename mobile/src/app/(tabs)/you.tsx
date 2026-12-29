@@ -84,6 +84,16 @@ export default function YouScreen() {
         />
       </Card>
 
+      <Card>
+        <AppText variant="label" color="text2">
+          Your data
+        </AppText>
+        <AppText color="text2">
+          Save a copy, read the privacy policy or delete your account.
+        </AppText>
+        <Button label="Open" variant="secondary" onPress={() => router.push('/account')} />
+      </Card>
+
       <SignOutCard />
     </Screen>
   );

@@ -110,6 +110,7 @@ function ThemedNavigation() {
           <Stack.Screen name="community/profile" options={{ title: 'Public profile' }} />
           <Stack.Screen name="community/share/[id]" options={{ title: 'Shared plan' }} />
           <Stack.Screen name="community/person/[id]" options={{ title: 'Profile' }} />
+          <Stack.Screen name="account" options={{ title: 'Your data' }} />
           <Stack.Screen name="reminders" options={{ title: 'Reminders' }} />
           <Stack.Screen name="profile" options={{ title: 'Edit profile' }} />
           <Stack.Screen name="exercises/index" options={{ title: 'Exercises' }} />
