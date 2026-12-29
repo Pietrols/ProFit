@@ -1,3 +1,4 @@
+import * as Linking from 'expo-linking';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
@@ -130,6 +131,12 @@ export default function SignInScreen() {
               Your training is saved on this phone first and backed up to ProFit&apos;s server, so
               it works offline and follows you to a new phone.
             </AppText>
+            <Button
+              label="Privacy policy"
+              variant="secondary"
+              onPress={() => void Linking.openURL(`${config.apiUrl}/privacy`)}
+              style={{ alignSelf: 'flex-start' }}
+            />
           </View>
 
           {config.devLogin ? (
