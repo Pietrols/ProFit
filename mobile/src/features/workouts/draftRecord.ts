@@ -1,10 +1,10 @@
 import { LOG_FIELDS } from '../plans/types';
+import { DRAFT_FIELDS, setDraft, type SetDraftEntry, type Units } from './workoutForm';
 import { validUuid, validateLoggedValues } from './model';
 import { latestRecords } from './recordOrder';
 import { setRevision } from './setChanges';
 import type { WorkoutResult } from './structureTypes';
 import type { SetValues } from './types';
-import { setDraft, type SetDraftEntry, type Units } from './workoutForm';
 
 export type DraftScope = { user: string; session: string; item: string; slot: string };
 export type DraftRecord = {
@@ -30,6 +30,12 @@ const object = (value: unknown): value is Record<string, unknown> =>
 const only = (value: Record<string, unknown>, keys: readonly string[]) =>
   Object.keys(value).every((key) => keys.includes(key));
 
+// A draft does not store its log fields; left or right reps show that it records sides.
+const draftFields = (values: Record<string, unknown>) =>
+  'repsLeft' in values || 'repsRight' in values
+    ? [...LOG_FIELDS]
+    : LOG_FIELDS.filter((field) => field !== 'sides');
+
 export function readDraftRecord(value: unknown): DraftRecord {
   if (
     !object(value) ||
@@ -47,8 +53,8 @@ export function readDraftRecord(value: unknown): DraftRecord {
     throw new Error('The saved set draft could not be read. Retry before editing this set.');
   const { original, draft } = value.entry;
   if (
-    (Object.keys(original).length > 0 && validateLoggedValues(LOG_FIELDS, original)) ||
-    !only(draft, LOG_FIELDS) ||
+    (Object.keys(original).length > 0 && validateLoggedValues(draftFields(original), original)) ||
+    !only(draft, DRAFT_FIELDS) ||
     Object.values(draft).some((text) => typeof text !== 'string' || text.length > 2000)
   )
     throw new Error('The saved set draft is invalid. Retry before editing this set.');

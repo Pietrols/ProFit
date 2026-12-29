@@ -9,13 +9,15 @@ import { fieldLabel, type Units } from './workoutForm';
 
 export function SetNumberField({
   field,
+  perSide = false,
   units,
   value,
   busy,
   change,
   adjust,
 }: {
-  field: 'reps' | 'weight';
+  field: 'reps' | 'repsLeft' | 'repsRight' | 'weight';
+  perSide?: boolean;
   units: Units;
   value: string;
   busy: boolean;
@@ -23,11 +25,14 @@ export function SetNumberField({
   adjust: (direction: 'plus' | 'minus', increment: number) => void;
 }) {
   const { space } = useAppTheme();
-  const spec = stepperSpec(field, units);
+  const spec = stepperSpec(field === 'weight' ? 'weight' : 'reps', units);
   const [increment, setIncrement] = useState(spec.initial);
   const [choosing, setChoosing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const unit = field === 'reps' ? 'reps' : units === 'imperial' ? 'lb' : 'kg';
+  const unit = field !== 'weight' ? 'reps' : units === 'imperial' ? 'lb' : 'kg';
+  const spoken = { reps: 'reps', repsLeft: 'left reps', repsRight: 'right reps', weight: 'weight' }[
+    field
+  ];
   function step(direction: 'plus' | 'minus') {
     if (busy) return;
     try {
@@ -42,7 +47,7 @@ export function SetNumberField({
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <Button
           label="−"
-          accessibilityLabel={`Decrease ${field} by ${increment} ${unit}`}
+          accessibilityLabel={`Decrease ${spoken} by ${increment} ${unit}`}
           variant="secondary"
           disabled={busy}
           onPress={() => step('minus')}
@@ -50,10 +55,10 @@ export function SetNumberField({
         />
         <View style={{ flex: 1 }}>
           <TextField
-            label={fieldLabel(field, units)}
+            label={fieldLabel(field, units, perSide)}
             value={value}
             editable={!busy}
-            keyboardType={field === 'reps' ? 'number-pad' : 'decimal-pad'}
+            keyboardType={field !== 'weight' ? 'number-pad' : 'decimal-pad'}
             error={error}
             onChangeText={(text) => {
               setError(null);
@@ -63,7 +68,7 @@ export function SetNumberField({
         </View>
         <Button
           label="+"
-          accessibilityLabel={`Increase ${field} by ${increment} ${unit}`}
+          accessibilityLabel={`Increase ${spoken} by ${increment} ${unit}`}
           variant="secondary"
           disabled={busy}
           onPress={() => step('plus')}
