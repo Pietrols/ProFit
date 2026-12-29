@@ -192,14 +192,14 @@ Done when: charts render real logged data in each range; a PR shows its badge.
 
 Done when: a second account finds a shared plan, copies it, and the copy stays unchanged when the author edits.
 
-- [ ] 9.1 Write `docs/phases/PHASE_9.md` (online only, not synced; privacy default).
-- [ ] 9.2 Backend: public profiles (photo, name, goal, bio, private switch), shared plans and
+- [x] 9.1 Write `docs/phases/PHASE_9.md` (online only, not synced; privacy default).
+- [x] 9.2 Backend: public profiles (photo, name, goal, bio, private switch), shared plans and
   workouts as frozen snapshots, follow, like, feed and search endpoints, with tests including
   privacy.
-- [ ] 9.3 Media: allow reading a photo that belongs to shared content (extends `GET /media/:id`).
-- [ ] 9.4 Mobile: profile editor, community feed, shared plan view, copy into my plans (a new
+- [x] 9.3 Media: allow reading a photo that belongs to shared content (extends `GET /media/:id`).
+- [x] 9.4 Mobile: profile editor, community feed, shared plan view, copy into my plans (a new
   independent plan), follow and like. Clear offline state.
-- [ ] 9.5 Done-when check with two accounts, phase summary, PR, stop.
+- [x] 9.5 Done-when check with two accounts, phase summary, PR, stop.
 
 ## Phase 10: AI coach (`feat/coach`)
 

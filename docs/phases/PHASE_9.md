@@ -47,3 +47,12 @@ fromBundle(bundle, new ids): plan, day, exercise and custom exercise rows, all w
 ## Not in this phase
 
 Comments, groups, leaderboards, and moderation tools (SPEC section 5).
+
+## Summary, 29 December 2026
+
+Built as planned. The done-when check ran against the real backend, PostgreSQL and web export with two
+accounts in separate browsers: James shared a plan, Mary found, liked and copied it, James stopped
+sharing, the share disappeared and Mary's copy stayed. Privacy, photo access, paging, limits and
+retries are covered in `community.test.ts`. Decisions: D69 to D71.
+
+**Needs a real phone:** choosing a profile photo and copying a custom exercise that has a photo.
