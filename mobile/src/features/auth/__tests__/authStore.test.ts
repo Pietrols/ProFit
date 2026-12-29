@@ -65,6 +65,7 @@ function fakeApi() {
     rejectPatchWith: null as null | { status: number; code: string; message: string },
     refuseRefresh: false,
     sessions: 0,
+    deleted: [] as unknown[],
   };
   const reply = (status: number, body?: unknown) =>
     new Response(body === undefined ? null : JSON.stringify(body), {
@@ -94,6 +95,10 @@ function fakeApi() {
       return reply(204);
     }
     if (path === '/me' && method === 'GET') return reply(200, state.me);
+    if (path === '/me' && method === 'DELETE') {
+      state.deleted.push(body);
+      return reply(204);
+    }
     if (path === '/me' && method === 'PATCH') {
       if (state.rejectPatchWith)
         return reply(state.rejectPatchWith.status, { error: state.rejectPatchWith });
@@ -227,6 +232,30 @@ describe('auth store', () => {
     await store.signOut();
     expect(api.state.signOuts).toBe(1);
     expect(store.getSnapshot()).toEqual({ status: 'signedOut', notice: null });
+  });
+
+  it('deletes the account on the server before anything on the phone', async () => {
+    const { make, api, secure, googleSignOuts } = setup();
+    const store = make();
+    await store.init();
+    await store.signInForDevelopment('peter@example.com');
+    const forgotten: string[] = [];
+    const forget = async (userId: string) => {
+      expect(store.getSnapshot().status).toBe('signedOut'); // Nothing writes while it clears.
+      forgotten.push(userId);
+    };
+
+    api.state.online = false;
+    await expect(store.deleteAccount(forget)).rejects.toThrow('No connection');
+    expect(signedIn(store.getSnapshot()).userId).toBe('u1');
+    expect(forgotten).toEqual([]);
+
+    api.state.online = true;
+    await store.deleteAccount(forget);
+    expect(api.state.deleted).toEqual([{ confirm: 'DELETE' }]);
+    expect(forgotten).toEqual(['u1']);
+    expect(secure.data.has(AUTH_KEY)).toBe(false);
+    expect(googleSignOuts).toHaveLength(1);
   });
 
   it('drops edits the server rejects as invalid and says so', async () => {

@@ -256,6 +256,21 @@ export function createAuthStore(deps: Deps) {
       await flush().catch(() => {});
     },
 
+    // Deletes the account on the server, ends the sign-in, then clears this phone with `forget`.
+    // Needs a connection: until the server has answered, nothing on the phone changes.
+    async deleteAccount(forget: (userId: string) => Promise<void>): Promise<void> {
+      if (!auth) return;
+      const current = generation;
+      const userId = auth.user.id;
+      await api.request('DELETE', '/me', { body: { confirm: 'DELETE' } });
+      // A sync at the same moment may already have noticed and ended the sign-in.
+      if (current === generation) {
+        await deps.google.signOut().catch(() => undefined);
+        await endLocally('Your account and everything in it has been deleted.');
+      }
+      await forget(userId);
+    },
+
     // Tries to send unsent edits first. Whatever cannot be sent stays on the phone (see endLocally).
     async signOut(): Promise<void> {
       if (!auth) return;

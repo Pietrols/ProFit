@@ -11,4 +11,10 @@ export const kvStore = {
   async removeItem(key: string): Promise<void> {
     globalThis.localStorage?.removeItem(key);
   },
+  async keys(): Promise<string[]> {
+    return Object.keys(globalThis.localStorage ?? {});
+  },
+  // Finishes before returning, for the moment before a crash when nothing later will run.
+  readNow: (key: string): string | null => globalThis.localStorage?.getItem(key) ?? null,
+  writeNow: (key: string, value: string): void => globalThis.localStorage?.setItem(key, value),
 };
