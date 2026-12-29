@@ -8,6 +8,8 @@ import type { Db } from './db/client.js';
 import { requireAuth } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errors.js';
 import { authRouter } from './routes/auth.js';
+import { chatCompletionsProvider, type CoachProvider } from './coach/provider.js';
+import { coachRouter } from './routes/coach.js';
 import { communityRouter } from './routes/community.js';
 import { healthRouter } from './routes/health.js';
 import { mediaStore, type MediaStore } from './media/store.js';
@@ -24,7 +26,18 @@ export type AppDeps = {
   now?: () => Date;
   // Where uploaded images go. Defaults to config.MEDIA_DIR on disk.
   media?: MediaStore;
+  // The AI provider. Defaults to the one in config; null switches the coach off.
+  coach?: CoachProvider | null;
 };
+
+const coachProviderFrom = (config: Config): CoachProvider | null =>
+  config.COACH_BASE_URL && config.COACH_MODEL
+    ? chatCompletionsProvider({
+        baseUrl: config.COACH_BASE_URL,
+        model: config.COACH_MODEL,
+        apiKey: config.COACH_API_KEY,
+      })
+    : null;
 
 // Builds the Express app without starting a server, so tests can drive it directly.
 export function createApp(config: Config, logger: Logger, deps: AppDeps): Express {
@@ -71,6 +84,18 @@ export function createApp(config: Config, logger: Logger, deps: AppDeps): Expres
   );
 
   app.use('/community', requireAuth(config.JWT_SECRET, now), communityRouter(deps.db, now));
+
+  app.use(
+    '/coach',
+    requireAuth(config.JWT_SECRET, now),
+    coachRouter({
+      db: deps.db,
+      provider: deps.coach === undefined ? coachProviderFrom(config) : deps.coach,
+      dailyLimit: config.COACH_DAILY_LIMIT,
+      now,
+      onProviderError: (reason) => logger.warn({ reason }, 'coach provider failed'),
+    }),
+  );
 
   app.use(notFoundHandler);
   app.use(errorHandler(logger));
