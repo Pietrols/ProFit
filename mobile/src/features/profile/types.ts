@@ -13,6 +13,7 @@ export const EXPERIENCE_LEVELS = ['beginner', 'intermediate', 'advanced'] as con
 export const TRAINING_PLACES = ['home', 'gym', 'both'] as const;
 export const SEXES = ['female', 'male'] as const;
 export const UNIT_SYSTEMS = ['metric', 'imperial'] as const;
+export const NUTRITION_DEPTHS = ['simple', 'standard', 'detailed'] as const;
 export const ONBOARDING_STATUSES = ['pending', 'completed', 'skipped'] as const;
 
 export type Goal = (typeof GOALS)[number];
@@ -20,6 +21,7 @@ export type Experience = (typeof EXPERIENCE_LEVELS)[number];
 export type TrainingPlace = (typeof TRAINING_PLACES)[number];
 export type Sex = (typeof SEXES)[number];
 export type UnitSystem = (typeof UNIT_SYSTEMS)[number];
+export type NutritionDepth = (typeof NUTRITION_DEPTHS)[number];
 export type OnboardingStatus = (typeof ONBOARDING_STATUSES)[number];
 
 export type User = {
@@ -39,6 +41,8 @@ export type Profile = {
   heightCm: number | null;
   daysPerWeek: number | null;
   limitations: string | null;
+  nutritionDepth: NutritionDepth;
+  calorieTarget: number | null;
   onboardingStatus: OnboardingStatus;
   updatedAt: string;
 };
@@ -55,6 +59,8 @@ export type ProfilePatch = {
   heightCm?: number | null;
   daysPerWeek?: number | null;
   limitations?: string | null;
+  nutritionDepth?: NutritionDepth;
+  calorieTarget?: number | null;
   onboardingStatus?: 'completed' | 'skipped';
 };
 

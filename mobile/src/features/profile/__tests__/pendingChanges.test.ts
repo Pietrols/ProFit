@@ -20,6 +20,8 @@ const me: Me = {
     heightCm: null,
     daysPerWeek: null,
     limitations: null,
+    nutritionDepth: 'simple',
+    calorieTarget: null,
     onboardingStatus: 'pending',
     updatedAt: '2026-10-07T10:00:00.000Z',
   },
