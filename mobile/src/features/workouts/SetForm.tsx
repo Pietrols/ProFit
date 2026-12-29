@@ -117,14 +117,6 @@ export function SetForm({
           />
         ),
       )}
-      {usesBar && exercise.logFields.includes('weight') ? (
-        <PlateCalculator
-          weight={draft.weight ?? ''}
-          unit={units === 'imperial' ? 'lb' : 'kg'}
-          busy={busy}
-          apply={(weight) => changeField('weight', weight)}
-        />
-      ) : null}
       {error ? (
         <AppText color="caution" accessibilityLiveRegion="polite">
           {error}
@@ -135,6 +127,14 @@ export function SetForm({
         disabled={busy}
         onPress={() => void log()}
       />
+      {usesBar && exercise.logFields.includes('weight') ? (
+        <PlateCalculator
+          weight={draft.weight ?? ''}
+          unit={units === 'imperial' ? 'lb' : 'kg'}
+          busy={busy}
+          apply={(weight) => changeField('weight', weight)}
+        />
+      ) : null}
     </>
   );
 }
