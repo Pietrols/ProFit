@@ -6,6 +6,7 @@ export type SnapshotExercise = Targets & {
   sets: number;
   restSeconds: number;
   logFields: LogField[];
+  targetWeightKg?: number | null;
 };
 export type WorkoutSnapshot = {
   planName: string;

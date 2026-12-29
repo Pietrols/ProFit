@@ -8,6 +8,7 @@ import { searchExercises, type Filters } from '@/features/exercises/search';
 import { useExerciseLibrary } from '@/features/exercises/useExerciseLibrary';
 import { usePlans } from '@/features/plans/usePlans';
 import { defaultLogFields } from '@/features/plans/logic';
+import { defaultProgression } from '@/features/plans/progressionRules';
 import { nextPosition } from '@/features/plans/exerciseForm';
 import { SyncBanner } from '@/features/sync/SyncBanner';
 import { useAppTheme } from '@/theme/ThemeProvider';
@@ -55,6 +56,8 @@ export default function ExerciseLibraryScreen() {
             targetDistanceMetres: null,
             restSeconds: 60,
             logFields: defaultLogFields(chosen.tracking),
+            targetWeightKg: null,
+            progression: defaultProgression(chosen.tracking, null),
           })
         : plans.saveHabit([...plans.data.habit, id]);
       void action

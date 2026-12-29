@@ -136,6 +136,8 @@ describe('targets and editing', () => {
       targetTimeSeconds: null,
       targetDistanceMetres: null,
       restSeconds: 60,
+      targetWeightKg: null,
+      progression: null,
       logFields: ['reps'] as const,
     };
     expect(targetSummary({ ...e, logFields: ['reps'] }, 'gentle')).toBe('3 sets · 8 reps');

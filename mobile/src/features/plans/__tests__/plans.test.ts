@@ -38,6 +38,8 @@ const exercise = (dayId: string): PlanExerciseInput => ({
   targetTimeSeconds: 30,
   targetDistanceMetres: null,
   restSeconds: 60,
+  targetWeightKg: null,
+  progression: null,
   logFields: ['time', 'RPE', 'notes'],
 });
 async function fixture() {

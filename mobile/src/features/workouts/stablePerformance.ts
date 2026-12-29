@@ -39,6 +39,7 @@ export function sessionItemRevision(item: SessionItem): string {
     exercise.targetDistanceMetres,
     exercise.restSeconds,
     exercise.logFields,
+    exercise.targetWeightKg ?? null,
   ]);
 }
 

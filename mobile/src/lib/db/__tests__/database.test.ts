@@ -16,6 +16,7 @@ describe('migrate', () => {
       'custom_exercises',
       'daily_habit',
       'exercise_favourites',
+      'habit_logs',
       'media',
       'plan_days',
       'plan_exercises',

@@ -90,7 +90,9 @@ export function validateSnapshotExercise(value: unknown): string | null {
       'targetDistanceMetres',
       'restSeconds',
       'logFields',
+      'targetWeightKg',
     ]) ||
+    (value.targetWeightKg != null && !number(value.targetWeightKg, 0, 2000)) ||
     typeof value.exerciseId !== 'string' ||
     !/^[A-Za-z0-9_-]{1,100}$/.test(value.exerciseId) ||
     !name(value.name) ||
