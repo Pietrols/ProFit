@@ -4,38 +4,22 @@ import { join } from 'node:path';
 import { sql } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { createApp } from '../app.js';
-import { loadConfig } from '../config.js';
-import { unauthorized } from '../lib/errors.js';
-import { createLogger } from '../lib/logger.js';
 import { mediaStore } from '../media/store.js';
 import { openTestDatabase, resetTables } from '../test/db.js';
+import { signInAs, testApp, testId, type Person } from '../test/people.js';
 
 // Taking your data out, and leaving.
 
 const database = openTestDatabase();
 const directory = mkdtempSync(join(tmpdir(), 'profit-leaving-'));
-const config = loadConfig({ NODE_ENV: 'test', JWT_SECRET: 's'.repeat(40), AUTH_DEV_LOGIN: 'true' });
-const app = createApp(config, createLogger(config), {
+const app = testApp({
   db: database.db,
-  verifyGoogle: async () => {
-    throw unauthorized('GOOGLE_TOKEN_INVALID', 'not used');
-  },
   now: () => new Date('2026-12-29T10:00:00Z'),
   media: mediaStore(directory),
 });
-const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const id = testId;
 const PHOTO = id(50);
-
-async function person(name: string) {
-  const { body } = await request(app)
-    .post('/auth/dev')
-    .send({ email: `${name}@example.com` });
-  const call = (method: 'get' | 'put' | 'post' | 'delete', path: string) =>
-    request(app)[method](path).set('Authorization', `Bearer ${body.session.accessToken}`);
-  return { id: body.user.id as string, refreshToken: body.session.refreshToken as string, call };
-}
-type Person = Awaited<ReturnType<typeof person>>;
+const person = (name: string) => signInAs(app, name);
 
 const weighIn = (n: number, deletedAt: string | null = null) => ({
   id: id(n),
