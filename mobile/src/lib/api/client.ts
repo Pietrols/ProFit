@@ -21,7 +21,8 @@ type Options = {
   timeoutMs?: number;
 };
 
-type RequestOptions = { body?: unknown; auth?: boolean };
+// timeoutMs is for the few calls that are slow by nature, such as an AI answer.
+type RequestOptions = { body?: unknown; auth?: boolean; timeoutMs?: number };
 
 export type ApiClient = {
   // Capture before asynchronous local reads or native transfers; call at each continuation.
@@ -76,6 +77,7 @@ export function createApiClient(options: Options): ApiClient {
     path: string,
     body: unknown,
     accessToken: string | null,
+    wait = timeoutMs,
   ): Promise<Response> {
     if (!options.baseUrl)
       throw new NetworkError(
@@ -86,7 +88,7 @@ export function createApiClient(options: Options): ApiClient {
     if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const timer = setTimeout(() => controller.abort(), wait);
     try {
       return await doFetch(options.baseUrl + path, {
         method,
@@ -144,10 +146,10 @@ export function createApiClient(options: Options): ApiClient {
   async function request<T>(
     method: string,
     path: string,
-    { body, auth = true }: RequestOptions = {},
+    { body, auth = true, timeoutMs: wait }: RequestOptions = {},
   ): Promise<T> {
     if (!auth) {
-      const response = await send(method, path, body, null);
+      const response = await send(method, path, body, null, wait);
       if (!response.ok) throw await errorFromResponse(response);
       return readBody<T>(response);
     }
@@ -158,7 +160,7 @@ export function createApiClient(options: Options): ApiClient {
     if (needsRefresh(session, now())) session = await refresh(scope);
     checkScope(scope);
 
-    let response = await send(method, path, body, session.accessToken);
+    let response = await send(method, path, body, session.accessToken, wait);
     checkScope(scope);
     // The token can still expire between the check above and the server reading it (a slow
     // network, a phone clock that is off). The API says so with TOKEN_EXPIRED: refresh once, retry.
@@ -169,7 +171,7 @@ export function createApiClient(options: Options): ApiClient {
       const latest = options.getSession()!;
       session = latest.accessToken !== session.accessToken ? latest : await refresh(scope);
       checkScope(scope);
-      response = await send(method, path, body, session.accessToken);
+      response = await send(method, path, body, session.accessToken, wait);
       checkScope(scope);
     }
     if (!response.ok) throw await errorFromResponse(response);

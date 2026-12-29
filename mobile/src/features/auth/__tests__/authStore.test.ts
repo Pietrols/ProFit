@@ -42,6 +42,8 @@ const baseMe: Me = {
     limitations: null,
     nutritionDepth: 'simple',
     calorieTarget: null,
+    coachEnabled: false,
+    coachTone: 'friendly',
     onboardingStatus: 'pending',
     updatedAt: '2026-10-07T10:00:00.000Z',
   },

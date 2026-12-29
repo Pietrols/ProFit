@@ -106,6 +106,8 @@ export async function workoutFixture(auth = fixtureAuth, sessionId = fixtureSess
     limitations: null,
     nutritionDepth: 'simple' as const,
     calorieTarget: null,
+    coachEnabled: false,
+    coachTone: 'friendly' as const,
     onboardingStatus: 'skipped',
     updatedAt,
   };

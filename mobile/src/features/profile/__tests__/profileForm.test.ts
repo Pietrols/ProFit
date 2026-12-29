@@ -18,6 +18,8 @@ const me: Me = {
     limitations: null,
     nutritionDepth: 'simple',
     calorieTarget: null,
+    coachEnabled: false,
+    coachTone: 'friendly',
     onboardingStatus: 'completed',
     updatedAt: '2026-10-07T10:00:00.000Z',
   },
