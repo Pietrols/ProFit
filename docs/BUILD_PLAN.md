@@ -148,17 +148,17 @@ ESLint, Prettier and their required development configuration are approved.
 
 Done when: a full session suggests a heavier next target with its reason; a missed day breaks only a real streak.
 
-- [ ] 6.1 Write `docs/phases/PHASE_6.md`.
-- [ ] 6.2 Progression rules per plan exercise (add weight when all sets hit reps, rep range
+- [x] 6.1 Write `docs/phases/PHASE_6.md`.
+- [x] 6.2 Progression rules per plan exercise (add weight when all sets hit reps, rep range
   double progression, add time) as pure functions with many tests: missed reps never add load,
   repeated stalls suggest a lighter week, every suggestion returns its reason text.
-- [ ] 6.3 Suggestion UI after a session and before the next: accept or dismiss, nothing applied
+- [x] 6.3 Suggestion UI after a session and before the next: accept or dismiss, nothing applied
   without a tap.
-- [ ] 6.4 Streaks as pure functions with tests: planned sessions and habit completions, plan rest
+- [x] 6.4 Streaks as pure functions with tests: planned sessions and habit completions, plan rest
   days never break a streak, time zones and day boundaries handled.
-- [ ] 6.5 Reminders: workout time, meal logging, streak at risk, weekly summary; each switchable
+- [x] 6.5 Reminders: workout time, meal logging, streak at risk, weekly summary; each switchable
   in You, scheduled locally.
-- [ ] 6.6 Done-when check, phase summary, PR, stop.
+- [x] 6.6 Done-when check, phase summary, PR, stop.
 
 ## Phase 7: Nutrition (`feat/nutrition`)
 
