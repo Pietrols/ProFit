@@ -1,13 +1,14 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+import { isOurs, REST_MARKER } from '../notifications/markers';
 import { askForAlerts, granted } from '../notifications/permission.native';
 import type { RestPort, RestRequest } from './restAlerts';
 
-const marker = 'profit-rest-v1';
+const marker = REST_MARKER;
 const channelId = 'workout-rest';
 Notifications.setNotificationHandler({
   handleNotification: async (notification) => {
-    const ours = notification.request.content.data?.kind === marker;
+    const ours = isOurs(notification.request.content.data?.kind);
     return {
       shouldPlaySound: ours,
       shouldSetBadge: false,

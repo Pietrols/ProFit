@@ -12,6 +12,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo } from 'react';
 import { AuthProvider, useArea } from '@/features/auth/AuthProvider';
+import { Reminders } from '@/features/reminders/Reminders';
 import { SyncProvider } from '@/features/sync/SyncProvider';
 import { WorkoutAlerts } from '@/features/workouts/WorkoutAlerts';
 import { ThemeProvider, useAppTheme } from '@/theme/ThemeProvider';
@@ -35,7 +36,9 @@ export default function RootLayout() {
       <AuthProvider>
         <SyncProvider>
           <WorkoutAlerts>
-            <ThemedNavigation />
+            <Reminders>
+              <ThemedNavigation />
+            </Reminders>
           </WorkoutAlerts>
         </SyncProvider>
       </AuthProvider>
@@ -95,6 +98,7 @@ function ThemedNavigation() {
           <Stack.Screen name="plans/day" options={{ title: 'Day editor' }} />
           <Stack.Screen name="progress" options={{ title: 'Progress' }} />
           <Stack.Screen name="coach" options={{ title: 'Coach' }} />
+          <Stack.Screen name="reminders" options={{ title: 'Reminders' }} />
           <Stack.Screen name="profile" options={{ title: 'Edit profile' }} />
           <Stack.Screen name="exercises/index" options={{ title: 'Exercises' }} />
           <Stack.Screen name="exercises/[id]" options={{ title: 'Exercise' }} />
