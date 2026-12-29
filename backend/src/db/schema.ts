@@ -352,6 +352,10 @@ export const communityProfiles = pgTable('community_profiles', {
   showGoal: boolean('show_goal').notNull().default(false),
   bio: text('bio').notNull().default(''),
   photoId: uuid('photo_id').references(() => media.id, { onDelete: 'set null' }),
+  // When the person agreed to the community rules. Needed before a profile can be public.
+  rulesAcceptedAt: timestamp('rules_accepted_at', { withTimezone: true }),
+  // Set by a moderator: hides the person and stops them going public again.
+  removedAt: timestamp('removed_at', { withTimezone: true }),
   ...timestamps,
 });
 
@@ -437,4 +441,49 @@ export const coachUsage = pgTable(
     requests: integer('requests').notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.day] })],
+);
+
+// Two people who should not see each other. It works in both directions, whoever made it.
+export const blocks = pgTable(
+  'blocks',
+  {
+    blockerId: uuid('blocker_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    blockedId: uuid('blocked_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.blockerId, t.blockedId] }),
+    index('blocks_blocked_idx').on(t.blockedId),
+  ],
+);
+
+export const REPORT_KINDS = ['share', 'person', 'coach'] as const;
+export const REPORT_REASONS = ['offensive', 'unsafe', 'spam', 'other'] as const;
+
+// Something a user flagged. excerpt is what it said at the time, so it can still be judged after the
+// author edits or deletes it.
+export const reports = pgTable(
+  'reports',
+  {
+    id: uuid('id').primaryKey(),
+    reporterId: uuid('reporter_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: REPORT_KINDS }).notNull(),
+    reason: text('reason', { enum: REPORT_REASONS }).notNull(),
+    note: text('note').notNull(),
+    excerpt: text('excerpt').notNull(),
+    shareId: uuid('share_id').references(() => shares.id, { onDelete: 'set null' }),
+    personId: uuid('person_id').references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('reports_open_idx').on(t.closedAt, t.createdAt),
+    index('reports_reporter_idx').on(t.reporterId, t.createdAt),
+  ],
 );
