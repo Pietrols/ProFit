@@ -1,4 +1,3 @@
-import type { PgTable } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 import {
   customExercises,
@@ -13,6 +12,8 @@ import {
   weightEntries,
   workoutSessions,
 } from '../db/schema.js';
+import { define, syncWire } from './define.js';
+import { nutritionCollections } from './nutrition.js';
 import { sessionItemRecord, workoutSetRecord } from './workoutStructure.js';
 import {
   calendarDate,
@@ -154,27 +155,6 @@ export const habitRecord = z.strictObject({
 export type WeightRecord = z.infer<typeof weightRecord>;
 export type CustomExerciseRecord = z.infer<typeof customExerciseRecord>;
 export type FavouriteRecord = z.infer<typeof favouriteRecord>;
-
-type SyncRow = { id: string; updatedAt: Date; deletedAt: Date | null };
-
-export type CollectionSpec<R, Row extends SyncRow> = {
-  table: PgTable;
-  schema: z.ZodType<R>;
-  // Wire record -> table columns (without the sync columns, which the service fills in).
-  toRow: (record: R) => Record<string, unknown>;
-  // Table row -> wire record.
-  toWire: (row: Row) => R;
-};
-
-const syncWire = (row: SyncRow) => ({
-  id: row.id,
-  updatedAt: row.updatedAt.toISOString(),
-  deletedAt: row.deletedAt ? row.deletedAt.toISOString() : null,
-});
-
-function define<R, Row extends SyncRow>(spec: CollectionSpec<R, Row>) {
-  return spec;
-}
 
 export const collections = {
   workout_sessions: define({
@@ -388,6 +368,7 @@ export const collections = {
       exerciseId: row.exerciseId,
     }),
   }),
+  ...nutritionCollections,
 };
 
 export type CollectionName = keyof typeof collections;
