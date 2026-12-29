@@ -655,3 +655,25 @@ The phone holds the exact notifications for the next seven days and plans them a
 edit, sync and return to the app. That lets a reminder be skipped when its job is already done, with
 no server involved. After a week without opening the app they stop. Settings stay on the phone,
 because that is where they ring. All reminders start switched off.
+
+## D64. How the calorie target is worked out
+Resting calories use the Mifflin-St Jeor equation: `10 x kg + 6.25 x cm - 5 x age`, plus 5 for men
+or minus 161 for women. With no sex given, the midpoint (-78). That is multiplied by an activity
+factor from training days per week: 1.375 up to two days or unknown, 1.55 for three to five, 1.725
+for six or seven. The goal then changes it: weight loss -15 percent, bodybuilding +10, powerlifting
++5, others 0. Results round to 10 kcal. A manual target replaces all of this.
+Macros: protein 1.4 to 1.8 g per kg by goal, capped at 35 percent of calories; fat 30 percent;
+carbs the rest. Day status: within 10 percent on target, within 20 close, otherwise away. Today is
+"in progress" until it is over the target. Past days are coloured against the target of today,
+because old targets are not stored.
+
+## D65. Limits that protect people
+No target is calculated or accepted below 1200 kcal. Anyone under 18 gets no target and no day
+colours, whatever number is set, because the formula is for adults. Someone with a BMI under 18.5
+never gets a deficit. The settings screen says the number is an estimate, not medical advice.
+
+## D66. No food database in this phase
+People enter foods themselves and keep the usual ones. Bundling a national database would add
+thousands of foods that do not include most local meals. USDA FoodData Central (public domain) is
+the first candidate if search is wanted later. Unknown nutrients are stored as unknown, and totals
+that include them say "at least".

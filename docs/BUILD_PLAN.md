@@ -164,16 +164,16 @@ Done when: a full session suggests a heavier next target with its reason; a miss
 
 Done when: log a day of meals, see totals against the target and the day's colour on the calendar.
 
-- [ ] 7.1 Write `docs/phases/PHASE_7.md`.
-- [ ] 7.2 Foods, usual foods and meal entries: backend and mobile tables, sync, modules, tests.
+- [x] 7.1 Write `docs/phases/PHASE_7.md`.
+- [x] 7.2 Foods, usual foods and meal entries: backend and mobile tables, sync, modules, tests.
   Depth setting (simple, standard, detailed) on the profile.
-- [ ] 7.3 Pure logic with tests: daily calorie target from profile and goal (state the formula in
+- [x] 7.3 Pure logic with tests: daily calorie target from profile and goal (state the formula in
   DECISIONS, for example Mifflin-St Jeor with activity factor), manual override, daily totals, day
   status on target, close or well off with the thresholds logged.
-- [ ] 7.4 Food tab: today's meals, add food manually or from usual foods with quantity and
+- [x] 7.4 Food tab: today's meals, add food manually or from usual foods with quantity and
   multiples, totals against target at the chosen depth.
-- [ ] 7.5 Calendar with soft colour tones only (no red; tokens from the theme).
-- [ ] 7.6 Done-when check, phase summary, PR, stop.
+- [x] 7.5 Calendar with soft colour tones only (no red; tokens from the theme).
+- [x] 7.6 Done-when check, phase summary, PR, stop.
 
 ## Phase 8: Progress and celebrations (`feat/progress`)
 

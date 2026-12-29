@@ -43,3 +43,12 @@ Detailed depth adds water, fibre and sodium.
 ## Not in this phase
 
 Estimating from a food name (Phase 10), photos, barcodes. No outside food database is bundled.
+
+## Summary, 29 December 2026
+
+Built as planned, plus "same as the day before" for a repeated meal. The done-when scenario was run
+in the real web export: a manual target, a new food kept as usual, a second meal from usual foods,
+the day total against the target, and the day marked on the calendar. The formula is checked by hand
+in `targets.test.ts`. Decisions: D64 to D66.
+
+**For Peter to check:** whether the 1200 kcal floor and the goal percentages suit the gym.
