@@ -31,11 +31,19 @@ const EnvSchema = z
     AUTH_DEV_LOGIN: flag,
     // Folder for uploaded images (exercise photos). Back it up with the database.
     MEDIA_DIR: z.string().min(1).default('./data/media'),
+    // How many proxies stand between the internet and this server (1 behind Caddy). Needed to see
+    // the real address of a caller; leave 0 when nothing is in front.
+    TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
+    // Shown on the privacy and account pages. Required in production.
+    SUPPORT_EMAIL: z.union([z.literal(''), z.email()]).default(''),
+    PUBLISHER_NAME: z.string().trim().min(1).max(100).default('ProFit'),
     // AI coach: any provider with a "chat completions" endpoint. Leave the address or model empty to
     // run without a coach. The key may be empty for a self-hosted model.
     COACH_BASE_URL: z.union([z.literal(''), z.url()]).default(''),
     COACH_MODEL: z.string().trim().default(''),
     COACH_API_KEY: z.string().trim().default(''),
+    // The company behind it, named in the privacy policy. Required when a coach is set up.
+    COACH_PROVIDER_NAME: z.string().trim().max(100).default(''),
     COACH_DAILY_LIMIT: z.coerce.number().int().min(1).max(1000).default(30),
   })
   .superRefine((env, ctx) => {
@@ -63,6 +71,18 @@ const EnvSchema = z
         code: 'custom',
         path: ['GOOGLE_CLIENT_IDS'],
         message: 'is required in production',
+      });
+    if (!env.SUPPORT_EMAIL)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SUPPORT_EMAIL'],
+        message: 'is required in production, for the privacy policy',
+      });
+    if (env.COACH_BASE_URL && env.COACH_MODEL && !env.COACH_PROVIDER_NAME)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['COACH_PROVIDER_NAME'],
+        message: 'is required with a coach, for the privacy policy',
       });
     if (env.AUTH_DEV_LOGIN)
       ctx.addIssue({
