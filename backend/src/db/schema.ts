@@ -29,6 +29,7 @@ export const EXPERIENCE_LEVELS = ['beginner', 'intermediate', 'advanced'] as con
 export const TRAINING_PLACES = ['home', 'gym', 'both'] as const;
 export const SEXES = ['female', 'male'] as const;
 export const UNIT_SYSTEMS = ['metric', 'imperial'] as const;
+export const NUTRITION_DEPTHS = ['simple', 'standard', 'detailed'] as const;
 export const ONBOARDING_STATUSES = ['pending', 'completed', 'skipped'] as const;
 
 export const goalEnum = pgEnum('goal', GOALS);
@@ -70,6 +71,9 @@ export const profiles = pgTable('profiles', {
   heightCm: real('height_cm'),
   daysPerWeek: smallint('days_per_week'),
   limitations: text('limitations'),
+  nutritionDepth: text('nutrition_depth', { enum: NUTRITION_DEPTHS }).notNull().default('simple'),
+  // The user's own daily calories. Null means the app works one out from the profile.
+  calorieTarget: integer('calorie_target'),
   onboardingStatus: onboardingStatusEnum('onboarding_status').notNull().default('pending'),
   ...timestamps,
 });
@@ -231,6 +235,55 @@ export const habitLogs = pgTable(
     doneIds: text('done_ids').array().notNull(),
   },
   (t) => [index('habit_logs_user_version_idx').on(t.userId, t.version)],
+);
+
+// Nutrients for one serving. Null means unknown, which is not the same as zero.
+const nutrientColumns = {
+  kcal: doublePrecision('kcal').notNull(),
+  proteinG: doublePrecision('protein_g'),
+  carbsG: doublePrecision('carbs_g'),
+  fatG: doublePrecision('fat_g'),
+  fibreG: doublePrecision('fibre_g'),
+  sodiumMg: doublePrecision('sodium_mg'),
+};
+
+export const usualFoods = pgTable(
+  'usual_foods',
+  {
+    ...syncColumns,
+    name: text('name').notNull(),
+    serving: text('serving').notNull(),
+    ...nutrientColumns,
+  },
+  (t) => [index('usual_foods_user_version_idx').on(t.userId, t.version)],
+);
+
+// An entry copies its food, so later edits to a usual food never change a logged day.
+export const mealEntries = pgTable(
+  'meal_entries',
+  {
+    ...syncColumns,
+    date: date('date', { mode: 'string' }).notNull(),
+    meal: text('meal').notNull(),
+    name: text('name').notNull(),
+    serving: text('serving').notNull(),
+    quantity: doublePrecision('quantity').notNull(),
+    ...nutrientColumns,
+    usualFoodId: uuid('usual_food_id'),
+    source: text('source').notNull(),
+    loggedAt: timestamp('logged_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [index('meal_entries_user_version_idx').on(t.userId, t.version)],
+);
+
+export const waterDays = pgTable(
+  'water_days',
+  {
+    ...syncColumns,
+    date: date('date', { mode: 'string' }).notNull(),
+    millilitres: integer('millilitres').notNull(),
+  },
+  (t) => [index('water_days_user_version_idx').on(t.userId, t.version)],
 );
 
 // Snapshots keep history independent of later plan edits. References remain soft for sync.

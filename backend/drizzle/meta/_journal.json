@@ -64,6 +64,13 @@
       "when": 1798510575070,
       "tag": "0008_progression_habits",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798511502662,
+      "tag": "0009_nutrition",
+      "breakpoints": true
     }
   ]
 }
