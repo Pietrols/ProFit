@@ -130,9 +130,9 @@ ESLint, Prettier and their required development configuration are approved.
   self-review before mobile testing (D52). This box records implementation/automated acceptance;
   native keyboard, large-text, screen-reader and offline process-recovery checks remain pending
   in 5.7. Record them in PHASE_5_NATIVE_ACCEPTANCE.md, not as assumed passes here.
-- [ ] 5.8.8 Add paginated workout history, detail/correction, per-exercise comparison and
+- [x] 5.8.8 Add paginated workout history, detail/correction, per-exercise comparison and
   planned-versus-actual finish summaries.
-- [ ] 5.8.9 Add idempotent one-tap rest-day completion and safe undo on Home.
+- [x] 5.8.9 Add idempotent one-tap rest-day completion and safe undo on Home.
 - [ ] 5.8.10 Add inventory-aware plate loading and explicit per-side logging with tested
   load/volume/record conventions; never reinterpret legacy bilateral data.
 - [ ] 5.8.11 Verify timer sleep/pause behavior, permission/status UI, correction-related alert
