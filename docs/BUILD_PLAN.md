@@ -220,7 +220,7 @@ Done when: a coach plan uses only library exercises, applies only after approval
 
 Done when: a release build is installed by testers from Google Play closed testing.
 
-- [ ] 11.1 Write `docs/phases/PHASE_11.md`.
+- [x] 11.1 Write `docs/phases/PHASE_11.md`.
 - [ ] 11.2 Error reporting, crash-safe sync, data export and account deletion.
 - [ ] 11.3 Privacy policy and store listing text (ProFit's own words).
 - [ ] 11.4 Lock app name and Android package id with Peter; EAS build profiles; signing.
