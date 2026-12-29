@@ -3,8 +3,10 @@ import { AppText } from '@/ui/AppText';
 import { Button } from '@/ui/Button';
 import { TextField } from '@/ui/TextField';
 import type { SnapshotExercise, SetValues } from './types';
+import { builtInExercise } from '../exercises/library';
 import { SetNumberField } from './SetNumberField';
 import { stepDraft, stepperSpec } from './stepDraft';
+import { PlateCalculator } from './PlateCalculator';
 import { logsSides } from './sides';
 import {
   fieldLabel,
@@ -14,6 +16,8 @@ import {
   type SetDraftEntry,
   type Units,
 } from './workoutForm';
+const BAR_EQUIPMENT = ['barbell', 'e-z curl bar'];
+
 export function SetForm({
   exercise,
   initial,
@@ -34,6 +38,8 @@ export function SetForm({
   onDraftChange?: (entry: SetDraftEntry) => void;
 }) {
   const sides = logsSides(exercise.logFields);
+  const usesBar =
+    !sides && BAR_EQUIPMENT.includes(builtInExercise(exercise.exerciseId)?.equipment ?? '');
   const shownFields = exercise.logFields.flatMap((field): DraftField[] => {
     if (field === 'sides') return [];
     return field === 'reps' && sides ? ['repsLeft', 'repsRight'] : [field];
@@ -111,6 +117,14 @@ export function SetForm({
           />
         ),
       )}
+      {usesBar && exercise.logFields.includes('weight') ? (
+        <PlateCalculator
+          weight={draft.weight ?? ''}
+          unit={units === 'imperial' ? 'lb' : 'kg'}
+          busy={busy}
+          apply={(weight) => changeField('weight', weight)}
+        />
+      ) : null}
       {error ? (
         <AppText color="caution" accessibilityLiveRegion="polite">
           {error}
