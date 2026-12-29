@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { toBundle, type Bundle } from '@/features/community/bundle';
 import { BundleView } from '@/features/community/BundleView';
 import { OnlineNotice } from '@/features/community/OnlineNotice';
+import { RulesAgreement } from '@/features/community/RulesAgreement';
 import { useCommunityApi, useOnline } from '@/features/community/useOnline';
 import { useMe } from '@/features/auth/AuthProvider';
 import { useExerciseLibrary } from '@/features/exercises/useExerciseLibrary';
@@ -89,6 +90,7 @@ function ShareForm({
   const [title, setTitle] = useState(name);
   const [note, setNote] = useState('');
   const [agreed, setAgreed] = useState(false);
+  const [rules, setRules] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   if (!profile.data)
@@ -98,13 +100,15 @@ function ShareForm({
       </Screen>
     );
   const mine = profile.data;
+  const ready = (mine.isPublic || agreed) && (mine.rulesAccepted || rules);
   async function send() {
     if (!me) return;
     setBusy(true);
     setError(null);
     try {
       await photos.uploadPending(me.user.id);
-      if (!mine.isPublic) await api.saveProfile({ ...mine, isPublic: true });
+      if (!mine.isPublic || !mine.rulesAccepted)
+        await api.saveProfile({ ...mine, isPublic: true, rulesAccepted: true });
       const share = await api.post({
         id,
         kind,
@@ -149,10 +153,13 @@ function ShareForm({
             onChange={setAgreed}
           />
         )}
+        {mine.rulesAccepted ? null : (
+          <RulesAgreement agreed={rules} disabled={busy} onChange={setRules} />
+        )}
         {error ? <AppText color="caution">{error}</AppText> : null}
         <Button
           label={busy ? 'Sharing' : 'Share with the community'}
-          disabled={busy || !title.trim() || (!mine.isPublic && !agreed)}
+          disabled={busy || !title.trim() || !ready}
           onPress={() => void send()}
         />
       </Card>

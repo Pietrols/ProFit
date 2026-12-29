@@ -5,7 +5,7 @@ import type { PublicProfile } from '@/features/community/api';
 import { BlockedPeople } from '@/features/community/BlockedPeople';
 import { OnlineNotice } from '@/features/community/OnlineNotice';
 import { PersonPhoto } from '@/features/community/PersonRow';
-import { COMMUNITY_RULES } from '@/features/community/rules';
+import { RulesAgreement } from '@/features/community/RulesAgreement';
 import { useCommunityApi, useOnline } from '@/features/community/useOnline';
 import { pickPhoto } from '@/features/media/pickPhoto';
 import { useSyncContext } from '@/features/sync/SyncProvider';
@@ -13,7 +13,6 @@ import { messageFor } from '@/lib/api/errors';
 import { AppText } from '@/ui/AppText';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
-import { CheckRow } from '@/ui/CheckRow';
 import { Screen } from '@/ui/Screen';
 import { SwitchRow } from '@/ui/SwitchRow';
 import { TextField } from '@/ui/TextField';
@@ -86,22 +85,11 @@ function ProfileEditor({ start }: { start: PublicProfile }) {
         onChange={(isPublic) => setForm({ ...form, isPublic })}
       />
       {form.isPublic && !agreedBefore ? (
-        <>
-          <AppText variant="title">Community rules</AppText>
-          {COMMUNITY_RULES.map((rule) => (
-            <AppText key={rule}>• {rule}</AppText>
-          ))}
-          <AppText color="text2">
-            Anyone can report what breaks them. We can remove it, and hide a profile that keeps
-            doing it.
-          </AppText>
-          <CheckRow
-            label="I will follow the community rules"
-            checked={form.rulesAccepted}
-            disabled={busy}
-            onChange={(rulesAccepted) => setForm({ ...form, rulesAccepted })}
-          />
-        </>
+        <RulesAgreement
+          agreed={form.rulesAccepted}
+          disabled={busy}
+          onChange={(rulesAccepted) => setForm({ ...form, rulesAccepted })}
+        />
       ) : null}
       <View style={{ alignItems: 'flex-start' }}>
         <PersonPhoto
