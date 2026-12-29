@@ -7,7 +7,7 @@ export async function readReminderState(
   db: Database,
   userId: string,
   today: string,
-  daysPerWeek: number | null,
+  { daysPerWeek, coachOn }: { daysPerWeek: number | null; coachOn: boolean },
 ): Promise<ReminderState> {
   const { schedule, trainedToday, training, habit } = await readStreaks(
     db,
@@ -16,5 +16,5 @@ export async function readReminderState(
     daysPerWeek,
   );
   const meals = await listEntries(db, userId, today);
-  return { schedule, trainedToday, training, habit, mealsToday: meals.length > 0 };
+  return { coachOn, schedule, trainedToday, training, habit, mealsToday: meals.length > 0 };
 }

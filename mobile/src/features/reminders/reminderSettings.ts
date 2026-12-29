@@ -2,12 +2,13 @@ import { jsonSetting } from '../../lib/storage/jsonSetting';
 
 // Reminders ring on this phone, so their settings stay on this phone, one set per account.
 
-export type ReminderKind = 'workout' | 'meals' | 'streak' | 'weekly';
+export type ReminderKind = 'workout' | 'meals' | 'streak' | 'weekly' | 'coach';
 export type ReminderSettings = {
   workout: { on: boolean; time: string; days: number[] }; // Monday 1 to Sunday 7
   meals: { on: boolean; time: string };
   streak: { on: boolean; time: string };
   weekly: { on: boolean; time: string; day: number };
+  coach: { on: boolean; time: string };
 };
 
 export const DEFAULT_REMINDERS: ReminderSettings = {
@@ -15,6 +16,7 @@ export const DEFAULT_REMINDERS: ReminderSettings = {
   meals: { on: false, time: '20:00' },
   streak: { on: false, time: '18:30' },
   weekly: { on: false, time: '18:00', day: 7 },
+  coach: { on: false, time: '19:00' },
 };
 
 export const validClock = (value: unknown): value is string =>
@@ -38,7 +40,7 @@ const entry = (value: unknown): value is { on: boolean; time: string } & Record<
 
 export function validReminders(value: unknown): value is ReminderSettings {
   if (typeof value !== 'object' || value === null) return false;
-  const { workout, meals, streak, weekly } = value as Record<ReminderKind, unknown>;
+  const { workout, meals, streak, weekly, coach } = value as Record<ReminderKind, unknown>;
   return (
     entry(workout) &&
     Array.isArray(workout.days) &&
@@ -47,7 +49,8 @@ export function validReminders(value: unknown): value is ReminderSettings {
     entry(meals) &&
     entry(streak) &&
     entry(weekly) &&
-    weekday(weekly.day)
+    weekday(weekly.day) &&
+    entry(coach)
   );
 }
 

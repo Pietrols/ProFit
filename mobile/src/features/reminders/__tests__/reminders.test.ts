@@ -10,6 +10,7 @@ const idle: ReminderState = {
   schedule: null,
   trainedToday: false,
   mealsToday: false,
+  coachOn: true,
   training: noStreak,
   habit: noStreak,
 };
@@ -69,6 +70,12 @@ describe('planning reminders', () => {
   it('plans one weekly summary', () => {
     const settings = on({ weekly: { on: true, time: '18:00', day: 7 } });
     expect(daysOf(planReminders(settings, idle, friday(9)))).toEqual(['11']);
+  });
+
+  it('nudges to ask the coach only while the coach is on', () => {
+    const settings = on({ coach: { on: true, time: '19:00' } });
+    expect(planReminders(settings, idle, friday(9))).toHaveLength(7);
+    expect(planReminders(settings, { ...idle, coachOn: false }, friday(9))).toEqual([]);
   });
 });
 
