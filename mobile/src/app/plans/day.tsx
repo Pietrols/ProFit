@@ -70,6 +70,13 @@ export default function DayEditor() {
           message="Pick from the library or add your own exercise there."
         />
       ) : null}
+      {!day.restDay && exercises.length ? (
+        <Button
+          label="Share this workout"
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/community/new', params: { dayId: day.id } })}
+        />
+      ) : null}
       <AppText color="text2">
         Targets use Standard difficulty. Change difficulty in the plan editor.
       </AppText>
