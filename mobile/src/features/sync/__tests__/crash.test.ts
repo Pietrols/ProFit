@@ -20,7 +20,11 @@ const at = (minute: number) => new Date(Date.UTC(2026, 9, 7, 8, minute));
 
 // Passes calls through until its budget is spent, then behaves like a process that is gone: the
 // connection closes with its open transaction unfinished, and every later call fails.
-function mortal(file: string, budget: number): Driver & { calls: () => number } {
+function mortal(
+  file: string,
+  budget: number,
+  onSpent: () => void,
+): Driver & { calls: () => number } {
   const inner = nodeDriver(file);
   let calls = 0;
   const live = <T>(call: () => Promise<T>): Promise<T> => {
@@ -29,7 +33,9 @@ function mortal(file: string, budget: number): Driver & { calls: () => number } 
       if (inner.raw.isOpen) inner.raw.close();
       return Promise.reject(new Error('the app was killed'));
     }
-    return call();
+    return call().finally(() => {
+      if (calls === budget) onSpent();
+    });
   };
   return {
     calls: () => calls,
@@ -76,15 +82,20 @@ async function scene(name: string) {
 }
 const EXPECTED = ['2026-10-01 79', '2026-10-03 82', '2026-10-05 85'];
 
-async function dieAfter(calls: number) {
-  const { server, file } = await scene(`stop-${calls}`);
-  const driver = mortal(file, calls);
+// A request may leave the phone in its last moment, or never leave it. Both happen.
+async function dieAfter(calls: number, lastRequest: 'sent' | 'not sent') {
+  const { server, file } = await scene(`stop-${calls}-${lastRequest}`);
+  if (lastRequest === 'not sent' && calls === 0) server.state.online = false;
+  const driver = mortal(file, calls, () => {
+    if (lastRequest === 'not sent') server.state.online = false;
+  });
   const engine = engineFor(createDatabase(driver), server);
   await engine
     .setUser(PETER)
     .then(() => engine.sync())
     .catch(() => undefined);
   const survived = driver.calls() <= calls;
+  server.state.online = true;
 
   const db = createDatabase(nodeDriver(file));
   await migrate(db, migrations);
@@ -109,9 +120,13 @@ async function dieAfter(calls: number) {
 }
 
 describe('a crash during sync', () => {
-  it('never loses, doubles or strands an entry, at any point', async () => {
-    let calls = 0;
-    while (!(await dieAfter(calls))) calls += 1;
-    expect(calls).toBeGreaterThan(20); // The loop really did stop inside the run.
-  }, 60_000);
+  it.each(['sent', 'not sent'] as const)(
+    'never loses, doubles or strands an entry, with the last request %s',
+    async (lastRequest) => {
+      let calls = 0;
+      while (!(await dieAfter(calls, lastRequest))) calls += 1;
+      expect(calls).toBeGreaterThan(20); // The loop really did stop inside the run.
+    },
+    60_000,
+  );
 });
