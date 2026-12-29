@@ -14,6 +14,8 @@ const profile: Me['profile'] = {
   limitations: null,
   nutritionDepth: 'simple',
   calorieTarget: null,
+  coachEnabled: false,
+  coachTone: 'friendly',
   onboardingStatus: 'skipped',
   updatedAt: '2026-10-22T10:00:00Z',
 };
