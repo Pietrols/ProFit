@@ -207,6 +207,8 @@ export const planExercises = pgTable(
     targetDistanceMetres: doublePrecision('target_distance_metres'),
     restSeconds: integer('rest_seconds').notNull(),
     logFields: text('log_fields').array().notNull(),
+    targetWeightKg: doublePrecision('target_weight_kg'),
+    progression: jsonb('progression'),
   },
   (t) => [index('plan_exercises_user_version_idx').on(t.userId, t.version)],
 );
@@ -217,6 +219,18 @@ export const dailyHabit = pgTable(
     exerciseIds: text('exercise_ids').array().notNull(),
   },
   (t) => [index('daily_habit_user_version_idx').on(t.userId, t.version)],
+);
+
+// What was ticked off on one day. The phone derives the id from user and date.
+export const habitLogs = pgTable(
+  'habit_logs',
+  {
+    ...syncColumns,
+    date: date('date', { mode: 'string' }).notNull(),
+    targetIds: text('target_ids').array().notNull(),
+    doneIds: text('done_ids').array().notNull(),
+  },
+  (t) => [index('habit_logs_user_version_idx').on(t.userId, t.version)],
 );
 
 // Snapshots keep history independent of later plan edits. References remain soft for sync.
