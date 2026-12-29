@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { formatWeight, kgToLb, parseWeight, weightInputValue } from '../units';
+import { formatLoad, formatWeight, kgToLb, parseWeight, weightInputValue } from '../units';
+
+it('writes a lifted weight without a trailing zero and groups thousands', () => {
+  expect(formatLoad(60, 'metric')).toBe('60 kg');
+  expect(formatLoad(62.5, 'metric')).toBe('62.5 kg');
+  expect(formatLoad(121200, 'metric')).toBe('121,200 kg');
+  expect(formatLoad(61.235, 'imperial')).toBe('135 lb');
+});
 
 describe('weight units', () => {
   it('shows kg or lb with one decimal', () => {
