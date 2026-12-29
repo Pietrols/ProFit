@@ -6,6 +6,8 @@ import { Card } from '@/ui/Card';
 import type { useExerciseLibrary } from '../exercises/useExerciseLibrary';
 import { targetSummary } from '../plans/logic';
 import type { Plan, PlanDay, PlanExercise } from '../plans/types';
+import type { UnitSystem } from '../profile/types';
+import { formatLoad } from '../weight/units';
 import { RestDayDone } from '../workouts/RestDayAction';
 import { StartWorkout } from '../workouts/StartWorkout';
 import type { WorkoutOverviewState } from '../workouts/useWorkoutOverview';
@@ -17,12 +19,14 @@ export function TodayCard({
   exercises,
   library,
   workouts,
+  units,
 }: {
   plan: Plan | null;
   day: PlanDay | null;
   exercises: PlanExercise[];
   library: ReturnType<typeof useExerciseLibrary>;
   workouts: WorkoutOverviewState;
+  units: UnitSystem;
 }) {
   if (!plan)
     return (
@@ -62,7 +66,9 @@ export function TodayCard({
               <AppText variant="bodyStrong">
                 {library.find(exercise.exerciseId)?.name ?? 'Exercise no longer in your library'}
               </AppText>
-              <AppText color="text2">{targetSummary(exercise, plan.difficulty)}</AppText>
+              <AppText color="text2">
+                {targetSummary(exercise, plan.difficulty, (kg) => formatLoad(kg, units))}
+              </AppText>
             </View>
           ))
         : null}

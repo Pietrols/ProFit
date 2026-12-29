@@ -17,6 +17,13 @@ export function formatWeight(kg: number, system: UnitSystem): string {
   return `${value.toFixed(1)} ${unitLabel(system)}`;
 }
 
+// A lifted weight, without a trailing zero: "60 kg", "62.5 kg", "137.8 lb".
+export function formatLoad(kg: number, system: UnitSystem): string {
+  const value =
+    system === 'imperial' ? Math.round(kgToLb(kg) * 10) / 10 : Math.round(kg * 100) / 100;
+  return `${value} ${unitLabel(system)}`;
+}
+
 // The value to prefill an input with, in the user's units.
 export function weightInputValue(kg: number, system: UnitSystem): string {
   return (system === 'imperial' ? kgToLb(kg) : kg).toFixed(1);
