@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { REPORT_REASONS } from '../db/schema.js';
 import { CATEGORIES, EQUIPMENT, MUSCLES, progressionRule, TRACKING } from '../sync/collections.js';
 import { exerciseTargetFields, name } from '../sync/wireFields.js';
 
@@ -71,13 +72,30 @@ export const shareInput = z
   );
 export type ShareInput = z.infer<typeof shareInput>;
 
-export const profileInput = z.strictObject({
-  isPublic: z.boolean(),
-  showGoal: z.boolean(),
-  bio: line(160),
-  photoId: z.uuid().nullable(),
-});
+export const profileInput = z
+  .strictObject({
+    isPublic: z.boolean(),
+    showGoal: z.boolean(),
+    bio: line(160),
+    photoId: z.uuid().nullable(),
+    rulesAccepted: z.boolean(),
+  })
+  .refine((input) => !input.isPublic || input.rulesAccepted, 'accept the community rules first');
 export type ProfileInput = z.infer<typeof profileInput>;
+
+// A report about a share or a person points at it. A coach answer lives only on the phone, so its
+// text is sent along.
+const reportFields = {
+  id: z.uuid(),
+  reason: z.enum(REPORT_REASONS),
+  note: line(500),
+};
+export const reportInput = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('share'), targetId: z.uuid(), ...reportFields }),
+  z.strictObject({ kind: z.literal('person'), targetId: z.uuid(), ...reportFields }),
+  z.strictObject({ kind: z.literal('coach'), text: line(4000).min(1), ...reportFields }),
+]);
+export type ReportInput = z.infer<typeof reportInput>;
 
 export const feedQuery = z.object({
   scope: z.enum(['everyone', 'following']).default('everyone'),
