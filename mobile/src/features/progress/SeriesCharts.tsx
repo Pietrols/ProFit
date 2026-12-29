@@ -73,6 +73,13 @@ export function BarSeries({
   );
 }
 
+// A move too small to show in the chart's own units reads as no change, not as "0.0 kg".
+function trendWords(moved: number, format: (value: number) => string): string {
+  const size = format(Math.abs(moved));
+  if (size === format(0)) return 'No change';
+  return `${moved > 0 ? '+' : '-'}${size}`;
+}
+
 export function LineSeries({ title, values, range, today, empty, format }: Common) {
   const [picked, setPicked] = useState<string | null>(null);
   const { from, to } = rangeDates(range, today);
@@ -87,7 +94,7 @@ export function LineSeries({ title, values, range, today, empty, format }: Commo
   const trend =
     moved === null || !latest
       ? 'One result so far. The next one starts the line.'
-      : `${moved > 0 ? '+' : moved < 0 ? '-' : ''}${format(Math.abs(moved))} since ${shortDate(points[0]!.date)}`;
+      : `${trendWords(moved, format)} since ${shortDate(points[0]!.date)}`;
   return (
     <ChartCard
       title={title}
