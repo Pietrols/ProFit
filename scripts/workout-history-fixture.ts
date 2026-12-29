@@ -29,7 +29,7 @@ export async function seedWorkoutHistory(fixture: {
           ? []
           : [
               {
-                exerciseId: 'Barbell_Bench_Press',
+                exerciseId: 'Barbell_Bench_Press_-_Medium_Grip',
                 name: 'Bench press',
                 sets: 3,
                 targetReps: 8,
@@ -80,6 +80,6 @@ export async function seedWorkoutHistory(fixture: {
     seeded: sessions.length,
     localDate,
     latestId: sessions.at(-1)!.id,
-    exerciseId: 'Barbell_Bench_Press',
+    exerciseId: 'Barbell_Bench_Press_-_Medium_Grip',
   };
 }
