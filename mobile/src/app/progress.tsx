@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { CheckInCard } from '@/features/coach/CheckInCard';
 import { useExerciseLibrary } from '@/features/exercises/useExerciseLibrary';
 import { useNutritionProfile } from '@/features/nutrition/useNutrition';
 import { BadgesCard } from '@/features/progress/BadgesCard';
@@ -63,6 +64,7 @@ function Progress({
   return (
     <Screen title="Progress">
       <SyncBanner />
+      <CheckInCard kind="weekly" />
       <ChipGroup
         label="Range"
         value={range}
