@@ -165,6 +165,12 @@ export default function PlanEditor() {
             />
           ))}
           <Button
+            label="Share this plan"
+            variant="secondary"
+            disabled={busy}
+            onPress={() => router.push({ pathname: '/community/new', params: { planId: plan.id } })}
+          />
+          <Button
             label={confirm ? 'Confirm delete plan and all days' : 'Delete plan'}
             variant="secondary"
             disabled={busy}

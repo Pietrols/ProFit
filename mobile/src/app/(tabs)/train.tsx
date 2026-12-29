@@ -31,6 +31,17 @@ export default function TrainScreen() {
       </Pressable>
       <Card>
         <AppText variant="label" color="text2">
+          Community
+        </AppText>
+        <AppText color="text2">See what others train, copy it, or share your own.</AppText>
+        <Button
+          label="Open community"
+          variant="secondary"
+          onPress={() => router.push('/community')}
+        />
+      </Card>
+      <Card>
+        <AppText variant="label" color="text2">
           Plans and workouts
         </AppText>
         <AppText color="text2">Build a cycle or a weekly schedule and choose what to log.</AppText>
