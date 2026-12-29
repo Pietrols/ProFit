@@ -31,6 +31,7 @@ export const TRAINING_PLACES = ['home', 'gym', 'both'] as const;
 export const SEXES = ['female', 'male'] as const;
 export const UNIT_SYSTEMS = ['metric', 'imperial'] as const;
 export const NUTRITION_DEPTHS = ['simple', 'standard', 'detailed'] as const;
+export const COACH_TONES = ['friendly', 'direct', 'calm'] as const;
 export const ONBOARDING_STATUSES = ['pending', 'completed', 'skipped'] as const;
 
 export const goalEnum = pgEnum('goal', GOALS);
@@ -75,6 +76,9 @@ export const profiles = pgTable('profiles', {
   nutritionDepth: text('nutrition_depth', { enum: NUTRITION_DEPTHS }).notNull().default('simple'),
   // The user's own daily calories. Null means the app works one out from the profile.
   calorieTarget: integer('calorie_target'),
+  // Off until the user has read what is shared with the AI provider and turned it on.
+  coachEnabled: boolean('coach_enabled').notNull().default(false),
+  coachTone: text('coach_tone', { enum: COACH_TONES }).notNull().default('friendly'),
   onboardingStatus: onboardingStatusEnum('onboarding_status').notNull().default('pending'),
   ...timestamps,
 });
@@ -420,4 +424,17 @@ export const follows = pgTable(
     primaryKey({ columns: [t.followerId, t.followedId] }),
     index('follows_followed_idx').on(t.followedId),
   ],
+);
+
+// How many coach requests someone made on one UTC day. Holds no content.
+export const coachUsage = pgTable(
+  'coach_usage',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    day: date('day', { mode: 'string' }).notNull(),
+    requests: integer('requests').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day] })],
 );
