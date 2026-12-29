@@ -8,6 +8,7 @@ import { structuredWorkoutResults } from '@/features/workouts/structuredResults'
 import { chooseWorkoutSlot } from '@/features/workouts/workoutSelection';
 import { SessionExercises } from '@/features/workouts/SessionExercises';
 import { AlertStatus } from '@/features/notifications/AlertStatus';
+import { Badge } from '@/features/progress/BadgesCard';
 import { NextTargets } from '@/features/progression/NextTargets';
 import { DraftSetForm } from '@/features/workouts/DraftSetForm';
 import { FinishWorkout } from '@/features/workouts/FinishWorkout';
@@ -411,9 +412,12 @@ function Workout({
       {summary.records
         .filter((r) => !active || r.setId === lastSet)
         .map((r) => (
-          <AppText key={`${r.setId}/${r.record.metric}`} color="accent2">
-            Personal record: {recordLabel(r.record, units)}
-          </AppText>
+          <Badge
+            key={`${r.setId}/${r.record.metric}`}
+            icon="trophy"
+            title="Personal record"
+            detail={recordLabel(r.record, units)}
+          />
         ))}
       {active ? (
         <>
