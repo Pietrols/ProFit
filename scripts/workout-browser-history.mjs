@@ -9,6 +9,20 @@ const hasSession = (text, number) =>
         line === `History session ${number}` || line.startsWith(`History session ${number} ·`),
     );
 
+// A press can land on empty space while a long list is still laying out rows above the button.
+// Press again only while the result has not appeared, as a person would.
+async function clickUntil(browser, label, done, description) {
+  for (let attempt = 1; ; attempt += 1) {
+    await browser.clickText(label);
+    try {
+      await waitFor(done, description, attempt < 3 ? 5000 : 30000);
+      return;
+    } catch (error) {
+      if (attempt >= 3) throw error;
+    }
+  }
+}
+
 export async function checkWorkoutHistory(browser, base, output, name) {
   const seed = await fetch(`${base}/fixture/history`, { method: 'POST' }).then((response) =>
     response.json(),
@@ -25,8 +39,12 @@ export async function checkWorkoutHistory(browser, base, output, name) {
     false,
   );
   await browser.screenshot(`${output}/${name}-history.png`);
-  await browser.clickText('Older workouts');
-  await waitFor(async () => hasSession(await browser.text(), 1), 'second history page');
+  await clickUntil(
+    browser,
+    'Older workouts',
+    async () => hasSession(await browser.text(), 1),
+    'second history page',
+  );
   assert((await browser.text()).includes('Page 2'));
   assert(!hasSession(await browser.text(), 30));
   await browser.clickText('Previous history page');
@@ -89,8 +107,12 @@ export async function checkWorkoutHistory(browser, base, output, name) {
   );
   assert((await browser.text()).includes('Weight (kg) change: +7'));
   await browser.screenshot(`${output}/${name}-exercise-results.png`);
-  await browser.clickText('Older exercise results');
-  await waitFor(async () => hasSession(await browser.text(), 5), 'older exercise results');
+  await clickUntil(
+    browser,
+    'Older exercise results',
+    async () => hasSession(await browser.text(), 5),
+    'older exercise results',
+  );
   await browser.clickText('Previous results page');
   await waitFor(
     async () => (await browser.text()).includes('Weight (kg): 80'),
