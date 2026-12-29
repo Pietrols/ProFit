@@ -179,14 +179,14 @@ Done when: log a day of meals, see totals against the target and the day's colou
 
 Done when: charts render real logged data in each range; a PR shows its badge.
 
-- [ ] 8.1 Write `docs/phases/PHASE_8.md`. Pick a chart approach and ask Peter before adding a
+- [x] 8.1 Write `docs/phases/PHASE_8.md`. Pick a chart approach and ask Peter before adding a
   chart library.
-- [ ] 8.2 Pure series builders with tests: body weight, volume, strength per exercise, calories and
+- [x] 8.2 Pure series builders with tests: body weight, volume, strength per exercise, calories and
   macros, consistency, for week, month, 3 months and year.
-- [ ] 8.3 Progress screen: user picks which charts show and the range; empty states explain how
+- [x] 8.3 Progress screen: user picks which charts show and the range; empty states explain how
   to fill each chart.
-- [ ] 8.4 Celebrations: PR badges, streak milestones, short messages, shown once each.
-- [ ] 8.5 Done-when check, phase summary, PR, stop.
+- [x] 8.4 Celebrations: PR badges, streak milestones, short messages, shown once each.
+- [x] 8.5 Done-when check, phase summary, PR, stop.
 
 ## Phase 9: Community (`feat/community`)
 

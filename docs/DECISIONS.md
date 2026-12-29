@@ -677,3 +677,17 @@ People enter foods themselves and keep the usual ones. Bundling a national datab
 thousands of foods that do not include most local meals. USDA FoodData Central (public domain) is
 the first candidate if search is wanted later. Unknown nutrients are stored as unknown, and totals
 that include them say "at least".
+
+## D67. Charts without a chart library
+Charts are drawn with ordinary React Native views: bars as boxes, lines as thin rotated strips. The
+app needs five simple single-series charts, so a library would add native code, size and upgrades
+for little. Each chart has one axis, one colour from the theme and one spoken summary. Bars start at
+zero; lines do not. Empty slots are drawn empty, never as zero. The view (range, charts, exercise)
+is remembered on the phone.
+
+## D68. What counts as a record or a badge
+A record on Progress is the best estimated single (1RM from sets of ten reps or fewer) that beat an
+earlier session. A first session sets the starting point and is not a record. Badges are for turning
+up: total workouts, workouts in a row and habit days in a row. Each is celebrated once on Home; a
+phone that has never shown one celebrates only what was reached that day, so signing in on a new
+phone does not replay old news. Seen badges are stored on the phone.

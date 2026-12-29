@@ -30,3 +30,9 @@ nextCelebration(reached, seen): the biggest unseen one; a first run marks old on
 ```
 
 Which charts show, the range and the seen celebrations stay on the phone.
+
+## Summary, 29 December 2026
+
+Built as planned. The done-when check used the real web export with 60 seeded workouts, 40 weigh-ins
+and 33 days of meals: every chart was viewed at week, month, 3 months and year, and both lifts showed
+their record badge. The weigh-in screen moved to its own page. Decisions: D67, D68.
