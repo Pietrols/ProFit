@@ -5,6 +5,7 @@ import { useAuthStore } from '../auth/AuthProvider';
 import type { Plan, PlanDay, PlanExercise } from '../plans/types';
 import { useSyncContext } from '../sync/SyncProvider';
 import { sessionSnapshot } from './logic';
+import { completeRestDay, undoRestDay } from './restDays';
 import { readWorkoutOverview } from './workoutReads';
 import { startSession } from './workouts';
 import { useWorkoutQuery } from './useWorkoutQuery';
@@ -17,21 +18,47 @@ export function useWorkoutOverview(planId: string | null, enabled = true) {
     [planId],
   );
   const query = useWorkoutQuery(`overview:${planId ?? 'none'}`, load, enabled);
+  function requireOwner() {
+    const owner = authStore.getSnapshot();
+    if (!query.userId || owner.status !== 'signedIn' || owner.userId !== query.userId)
+      throw new Error('Sign in to save a workout.');
+    return query.userId;
+  }
   return {
     ...query,
+    async completeRest(plan: Plan, day: PlanDay) {
+      const user = requireOwner();
+      const now = new Date();
+      await completeRestDay(
+        db,
+        user,
+        {
+          plan,
+          day,
+          localDate: localDay(now),
+          previousCompletionId: query.data?.latestCompletion?.id ?? null,
+        },
+        now,
+      );
+      void engine.noteLocalChange();
+      await query.refresh();
+    },
+    async undoRest(sessionId: string) {
+      await undoRestDay(db, requireOwner(), sessionId, new Date());
+      void engine.noteLocalChange();
+      await query.refresh();
+    },
     async start(
       plan: Plan,
       day: PlanDay,
       exercises: PlanExercise[],
       names: ReadonlyMap<string, string>,
     ) {
-      const owner = authStore.getSnapshot();
-      if (!query.userId || owner.status !== 'signedIn' || owner.userId !== query.userId)
-        throw new Error('Sign in to start a workout.');
+      const user = requireOwner();
       const now = new Date();
       const id = await startSession(
         db,
-        query.userId,
+        user,
         {
           planId: plan.id,
           dayId: day.id,
