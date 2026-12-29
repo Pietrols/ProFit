@@ -9,4 +9,8 @@ export const kvStore = {
   async removeItem(key: string): Promise<void> {
     await Storage.removeItemAsync(key);
   },
+  keys: () => Storage.getAllKeysAsync(),
+  // Finishes before returning, for the moment before a crash when nothing later will run.
+  readNow: (key: string) => Storage.getItemSync(key),
+  writeNow: (key: string, value: string) => Storage.setItemSync(key, value),
 };
