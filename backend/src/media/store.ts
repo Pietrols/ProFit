@@ -42,6 +42,8 @@ export function mediaStore(root: string) {
     },
     read: (userId: string, id: string, revision?: string | null) =>
       readFile(pathOf(userId, id, revision)),
+    // Everything one person uploaded, for when they delete their account.
+    removeOwner: (userId: string) => rm(join(root, userId), { recursive: true, force: true }),
   };
 }
 
