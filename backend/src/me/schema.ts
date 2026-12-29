@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  COACH_TONES,
   EXPERIENCE_LEVELS,
   GOALS,
   NUTRITION_DEPTHS,
@@ -43,6 +44,8 @@ export function profilePatchSchema(now: Date) {
         .max(8000)
         .nullable()
         .optional(),
+      coachEnabled: z.boolean().optional(),
+      coachTone: z.enum(COACH_TONES).optional(),
       onboardingStatus: z.enum(['completed', 'skipped']).optional(),
     })
     .refine((patch) => Object.keys(patch).length > 0, 'Send at least one field to change.');
