@@ -691,3 +691,22 @@ earlier session. A first session sets the starting point and is not a record. Ba
 up: total workouts, workouts in a row and habit days in a row. Each is celebrated once on Home; a
 phone that has never shown one celebrates only what was reached that day, so signing in on a new
 phone does not replay old news. Seen badges are stored on the phone.
+
+## D69. Community is private until someone chooses otherwise
+Profiles start private. Sharing needs a public profile and the share screen asks for that in plain
+words. Going private hides the profile, shares and photos together, and the server answers "not
+found" so it never confirms that a private person exists. Photos of others are cached for at most
+five minutes by the server's headers; a phone that already downloaded one keeps its file.
+
+## D70. A share is a frozen bundle without personal numbers
+A share holds days, targets, rules and the custom exercises they need. The server refuses any
+other field. The author's target weights are left out: they describe the person, not the plan.
+Copying creates new ids for everything, including custom exercises and their photos, so later edits
+or deletion by the author change nothing. Copies start inactive. Limits: 31 days, 40 exercises a
+day, 50 custom exercises, 20 shares a day.
+
+## D71. Moderation is still missing on purpose
+SPEC section 5 leaves reporting and review tools to v2 and says they must exist before the community
+opens beyond the founding gym. That still holds. Google Play also expects apps with user content to
+offer reporting and blocking, so this has to be settled before a public store release (see the
+release checklist in Phase 11).
