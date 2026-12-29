@@ -59,6 +59,8 @@ export function validatePlanExercise(input: PlanExerciseInput): string | null {
     new Set(input.logFields).size !== input.logFields.length
   )
     return 'Choose at least one unique log field.';
+  if (input.logFields.includes('sides') && !input.logFields.includes('reps'))
+    return 'Log reps to record left and right separately.';
   return null;
 }
 export function validateHabit(ids: string[]): string | null {
