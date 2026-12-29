@@ -9,6 +9,7 @@ import { usePlans } from '@/features/plans/usePlans';
 import { localDay } from '@/lib/dates';
 import { useMe } from '@/features/auth/AuthProvider';
 import { formatHomeDate, greetingFor } from '@/features/home/greeting';
+import { NextTargets } from '@/features/progression/NextTargets';
 import { SyncBanner } from '@/features/sync/SyncBanner';
 import { HubTile } from '@/features/home/HubTile';
 import { TodayCard } from '@/features/home/TodayCard';
@@ -21,6 +22,7 @@ import { Screen } from '@/ui/Screen';
 export default function HomeScreen() {
   const { space } = useAppTheme();
   const { me } = useMe();
+  const units = me?.profile.unitSystem ?? 'metric';
   const now = new Date();
   const plans = usePlans();
   const library = useExerciseLibrary();
@@ -82,7 +84,17 @@ export default function HomeScreen() {
         exercises={exercises}
         library={library}
         workouts={workouts}
+        units={units}
       />
+
+      {day && !day.restDay ? (
+        <NextTargets
+          dayId={day.id}
+          units={units}
+          nameOf={(id) => library.find(id)?.name ?? 'Exercise'}
+          onAccepted={plans.retry}
+        />
+      ) : null}
 
       <Card>
         <AppText variant="label" color="accent2">
