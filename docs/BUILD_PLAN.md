@@ -133,11 +133,11 @@ ESLint, Prettier and their required development configuration are approved.
 - [x] 5.8.8 Add paginated workout history, detail/correction, per-exercise comparison and
   planned-versus-actual finish summaries.
 - [x] 5.8.9 Add idempotent one-tap rest-day completion and safe undo on Home.
-- [ ] 5.8.10 Add inventory-aware plate loading and explicit per-side logging with tested
+- [x] 5.8.10 Add inventory-aware plate loading and explicit per-side logging with tested
   load/volume/record conventions; never reinterpret legacy bilateral data.
-- [ ] 5.8.11 Verify timer sleep/pause behavior, permission/status UI, correction-related alert
+- [x] 5.8.11 Verify timer sleep/pause behavior, permission/status UI, correction-related alert
   cancellation and Android exact-alarm behavior.
-- [ ] 5.8.12 Complete integrated regression scenarios, populated-history performance evidence,
+- [x] 5.8.12 Complete integrated regression scenarios, populated-history performance evidence,
   visual/readability checks and the correction summary.
 
 - [ ] 5.7 Final corrected-build phone check, phase summary, PR and review. Requires the original

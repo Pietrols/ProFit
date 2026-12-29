@@ -597,3 +597,37 @@ React Native Web ScrollView adapter dismisses the keyboard for every scroll when
 selected, including focus-driven/programmatic scrolling. Use none for web ScrollViews and keep
 the native on-drag policy. Test programmatic scroll focus retention with real browser input;
 do not fake input values, suppress animations or relabel this as physical keyboard acceptance.
+
+## D56. Peter asked for phases 5 to 11 to be built in one run
+On 29 December 2026 Peter asked Claude to build phases 5 to 11 to completion. That replaces the
+"stop and ask at the end of each phase" rule for this run, and lets Phase 6 start before the 5.7
+phone gate. It does not mark any phone check as passed. Each phase keeps its own branch, small
+commits and pull request, stacked on the one before, and none is merged without Peter. All phone
+checks are collected in `docs/PHONE_TEST.md` so one session covers every phase.
+The app has never been released, so new work adds no compatibility layer for old data or old
+app versions.
+
+## D57. One rest day, one record
+A rest day is a completed session with no sets, start equal to end. Its id is derived from the
+user, plan, day and occurrence: the date for a weekly plan, the completion before it for a cycle.
+A repeated tap, a retry or a second phone therefore writes the same record. Undo tombstones it and
+is refused once the next day has been started. Home hides a second rest-day button until the date
+changes, so a double tap cannot skip two days of a cycle.
+
+## D58. Left and right reps are a log field
+`sides` joins the log fields, so no table changes. With it, `repsLeft` and `repsRight` are stored
+and `reps` is the lower of the two, or absent until both exist. Weight is the load on one side.
+Volume counts every rep on both sides. A set with one side recorded is saved but incomplete: it
+does not count towards targets, records or volume. Per-side results are never compared with, or
+prefilled from, two-handed results of the same exercise.
+
+## D59. Plates are searched exactly and stay on the phone
+The calculator tries exact combinations from the pairs available, because taking the biggest plate
+first misses some totals. It shows the closest lighter load when the plates cannot make the weight
+and never suggests a heavier one. Bar, collars and plates describe the gym, not the person, so they
+are stored per phone and do not sync. Changing the weight always needs a tap.
+
+## D60. Alert status says only what the app can know
+expo-notifications schedules an exact alarm when Android allows it and an inexact one otherwise,
+and offers no way to read which. The status therefore says alerts are on and where to allow alarms
+if they come late. It never claims that a rest alert will be exact.
