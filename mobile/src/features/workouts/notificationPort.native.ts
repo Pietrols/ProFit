@@ -1,12 +1,14 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+import { isOurs, REST_MARKER } from '../notifications/markers';
+import { askForAlerts, granted } from '../notifications/permission.native';
 import type { RestPort, RestRequest } from './restAlerts';
 
-const marker = 'profit-rest-v1';
+const marker = REST_MARKER;
 const channelId = 'workout-rest';
 Notifications.setNotificationHandler({
   handleNotification: async (notification) => {
-    const ours = notification.request.content.data?.kind === marker;
+    const ours = isOurs(notification.request.content.data?.kind);
     return {
       shouldPlaySound: ours,
       shouldSetBadge: false,
@@ -23,24 +25,10 @@ async function channel() {
       sound: 'default',
     });
 }
-function granted(permission: Notifications.NotificationPermissionsStatus): boolean {
-  return Platform.OS === 'ios'
-    ? permission.ios?.status === Notifications.IosAuthorizationStatus.AUTHORIZED
-    : permission.granted;
-}
 export async function enableRestAlerts(): Promise<void> {
   await channel();
-  const current = await Notifications.getPermissionsAsync();
-  const permission =
-    granted(current) || !current.canAskAgain
-      ? current
-      : await Notifications.requestPermissionsAsync({
-          ios: { allowAlert: true, allowSound: true, allowBadge: false },
-        });
-  if (!granted(permission))
-    throw new Error(
-      'Background alerts are off. Allow notifications in your phone settings, then try again.',
-    );
+  if (!(await askForAlerts()))
+    throw new Error('Alerts are off. Allow notifications in your phone settings, then try again.');
 }
 export const restPort: RestPort = {
   async list() {

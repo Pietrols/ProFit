@@ -1,157 +1,171 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
-import { useAuth } from '@/features/auth/AuthProvider';
+import { CheckInCard } from '@/features/coach/CheckInCard';
+import { useExerciseLibrary } from '@/features/exercises/useExerciseLibrary';
+import { useNutritionProfile } from '@/features/nutrition/useNutrition';
+import { BadgesCard } from '@/features/progress/BadgesCard';
+import { FoodChart } from '@/features/progress/FoodChart';
+import { BarSeries, LineSeries } from '@/features/progress/SeriesCharts';
+import { RANGES } from '@/features/progress/series';
+import { StrengthChart } from '@/features/progress/StrengthChart';
+import {
+  CHARTS,
+  useProgressData,
+  useProgressView,
+  type Chart,
+  type ProgressView,
+} from '@/features/progress/useProgress';
+import { useMilestones } from '@/features/progress/useMilestones';
+import { useStreaks } from '@/features/streaks/useStreaks';
 import { SyncBanner } from '@/features/sync/SyncBanner';
-import { useSyncStatus } from '@/features/sync/SyncProvider';
-import { changeSincePrevious } from '@/features/weight/summary';
-import { formatWeight } from '@/features/weight/units';
-import { useWeightLog } from '@/features/weight/useWeightLog';
-import { WeightForm } from '@/features/weight/WeightForm';
-import { formatDay, localDay } from '@/lib/dates';
-import { useAppTheme } from '@/theme/ThemeProvider';
-import { fontFamilies } from '@/theme/tokens';
+import { formatLoad, formatWeight } from '@/features/weight/units';
 import { AppText } from '@/ui/AppText';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { CheckRow } from '@/ui/CheckRow';
+import { ChipGroup } from '@/ui/ChipGroup';
 import { EmptyState } from '@/ui/EmptyState';
 import { Screen } from '@/ui/Screen';
 
+const CHART_NAMES: Record<Chart, string> = {
+  weight: 'Body weight',
+  strength: 'Strength',
+  volume: 'Training volume',
+  workouts: 'Workouts',
+  food: 'Food',
+};
+const total = (values: readonly { value: number }[]) =>
+  values.reduce((sum, { value }) => sum + value, 0);
+
 export default function ProgressScreen() {
-  const { colors, space } = useAppTheme();
-  const snapshot = useAuth();
-  const unitSystem =
-    snapshot.status === 'signedIn' ? (snapshot.me?.profile.unitSystem ?? 'metric') : 'metric';
-  const { entries, error, save, remove } = useWeightLog();
-  const [formDay, setFormDay] = useState<string | null>(null);
-  const today = localDay(new Date());
-
-  if (error) {
-    return (
-      <Screen>
-        <EmptyState icon="warning-outline" title="Could not load your log" message={error} />
-      </Screen>
-    );
-  }
-  if (!entries) return <Screen>{null}</Screen>;
-
-  const latest = entries[0] ?? null;
-  const loggedToday = latest?.date === today;
-  const change = changeSincePrevious(entries, unitSystem, today);
-
-  return (
-    <Screen>
-      <SyncBanner />
-
-      <Card>
-        <AppText variant="label" color="text2">
-          Body weight
-        </AppText>
-        {latest ? (
-          <View style={{ gap: 2 }}>
-            <AppText
-              style={{
-                fontFamily: fontFamilies.display,
-                fontSize: 56,
-                lineHeight: 58,
-                color: colors.text,
-              }}
-              accessibilityLabel={`Latest weight ${formatWeight(latest.weightKg, unitSystem)}`}
-            >
-              {formatWeight(latest.weightKg, unitSystem).toUpperCase()}
-            </AppText>
-            <AppText color="text2">
-              {formatDay(latest.date, today)}
-              {change ? `  ·  ${change}` : ''}
-            </AppText>
-          </View>
-        ) : (
-          <AppText color="text2">
-            Weigh in at the same time each day, ideally in the morning, for numbers you can compare.
-          </AppText>
-        )}
-        {formDay ? null : (
-          <Button
-            label={loggedToday ? "Change today's weight" : "Log today's weight"}
-            onPress={() => setFormDay(today)}
-            style={{ alignSelf: 'flex-start', marginTop: space.sm }}
-          />
-        )}
-      </Card>
-
-      {formDay ? (
-        <WeightForm
-          key={formDay}
-          today={today}
-          initialDay={formDay}
-          entries={entries}
-          unitSystem={unitSystem}
-          onSave={save}
-          onDelete={remove}
-          onClose={() => setFormDay(null)}
-        />
-      ) : null}
-
-      {entries.length ? (
-        <Card style={{ gap: 0, paddingVertical: space.sm }}>
-          <AppText variant="label" color="text2" style={{ paddingVertical: space.sm }}>
-            Recent weigh-ins
-          </AppText>
-          {entries.map((entry, i) => (
-            <Pressable
-              key={entry.id}
-              accessibilityRole="button"
-              accessibilityHint="Opens this weigh-in to change or delete it"
-              onPress={() => setFormDay(entry.date)}
-              style={({ pressed }) => ({
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: space.md,
-                minHeight: 52,
-                paddingVertical: space.sm,
-                borderTopWidth: i === 0 ? 0 : 1,
-                borderTopColor: colors.line,
-                opacity: pressed ? 0.7 : 1,
-              })}
-            >
-              <View style={{ flex: 1, gap: 2 }}>
-                <AppText variant="bodyStrong">{formatDay(entry.date, today)}</AppText>
-                {entry.note ? (
-                  <AppText variant="caption" color="text2" numberOfLines={1}>
-                    {entry.note}
-                  </AppText>
-                ) : null}
-              </View>
-              <AppText variant="bodyStrong" style={{ fontVariant: ['tabular-nums'] }}>
-                {formatWeight(entry.weightKg, unitSystem)}
-              </AppText>
-            </Pressable>
-          ))}
-        </Card>
-      ) : formDay ? null : (
-        <EmptyState
-          icon="scale-outline"
-          title="No weigh-ins yet"
-          message="Your weigh-ins appear here and sync to every phone you sign in on. Charts arrive once there is a week or two of data."
-        />
-      )}
-
-      <SyncLine />
-    </Screen>
-  );
+  const { view, change } = useProgressView();
+  if (!view) return <Screen title="Progress">{null}</Screen>;
+  return <Progress view={view} change={change} />;
 }
 
-function SyncLine() {
-  const { pending, syncing, lastSyncedAt, offline } = useSyncStatus();
-  let text: string;
-  if (syncing) text = 'Syncing…';
-  else if (pending > 0)
-    text = `${pending === 1 ? '1 change' : `${pending} changes`} waiting to sync`;
-  else if (lastSyncedAt)
-    text = `All synced at ${new Date(lastSyncedAt).toTimeString().slice(0, 5)}`;
-  else text = offline ? 'Not synced yet' : '';
-  return text ? (
-    <AppText variant="caption" color="text2" style={{ textAlign: 'center' }}>
-      {text}
-    </AppText>
-  ) : null;
+function Progress({
+  view,
+  change,
+}: {
+  view: ProgressView;
+  change: (patch: Partial<ProgressView>) => void;
+}) {
+  const [choosing, setChoosing] = useState(false);
+  const { range, charts } = view;
+  const { data, error, retry, today } = useProgressData(range);
+  const library = useExerciseLibrary();
+  const { profile, depth, targetFor } = useNutritionProfile();
+  const { earned } = useMilestones(useStreaks());
+  const units = profile?.unitSystem ?? 'metric';
+  const nameOf = (id: string) => library.find(id)?.name ?? 'Deleted exercise';
+  const target = targetFor(data?.weight.at(-1)?.value ?? null);
+  const common = { range, today };
+  const show = (chart: Chart) => charts.includes(chart);
+  return (
+    <Screen title="Progress">
+      <SyncBanner />
+      <CheckInCard kind="weekly" />
+      <ChipGroup
+        label="Range"
+        value={range}
+        clearable={false}
+        options={RANGES}
+        onChange={(value) => value && change({ range: value })}
+      />
+      {error ? (
+        <>
+          <AppText color="caution">{error}</AppText>
+          <Button label="Try again" variant="secondary" onPress={retry} />
+        </>
+      ) : null}
+      {!data && !error ? (
+        <EmptyState icon="stats-chart-outline" title="Loading" message="Reading your log." />
+      ) : null}
+      {data ? (
+        <>
+          <BadgesCard bests={data.bests} earned={earned} nameOf={nameOf} units={units} />
+          {show('strength') ? (
+            <StrengthChart
+              {...common}
+              exercises={data.exercises}
+              chosenId={view.exerciseId}
+              choose={(exerciseId) => change({ exerciseId })}
+              nameOf={nameOf}
+              units={units}
+            />
+          ) : null}
+          {show('workouts') ? (
+            <BarSeries
+              {...common}
+              key={`workouts/${range}`}
+              title="Workouts"
+              values={data.workouts}
+              combine="sum"
+              format={(value) => String(value)}
+              headline={(values) =>
+                `${values.length} ${values.length === 1 ? 'workout day' : 'workout days'}`
+              }
+              empty="Finish a workout and it is counted here."
+            />
+          ) : null}
+          {show('volume') ? (
+            <BarSeries
+              {...common}
+              key={`volume/${range}`}
+              title="Training volume"
+              values={data.volume}
+              combine="sum"
+              format={(value) => formatLoad(Math.round(value), units)}
+              headline={(values) => `${formatLoad(Math.round(total(values)), units)} lifted`}
+              empty="Log reps with a weight to see how much you lift."
+            />
+          ) : null}
+          {show('weight') ? (
+            <>
+              <LineSeries
+                {...common}
+                key={`weight/${range}`}
+                title="Body weight"
+                values={data.weight}
+                format={(value) => formatWeight(value, units)}
+                empty="Weigh in and your line starts here."
+              />
+              <Button
+                label="Log body weight"
+                variant="secondary"
+                onPress={() => router.push('/weight')}
+              />
+            </>
+          ) : null}
+          {show('food') ? (
+            <FoodChart
+              {...common}
+              days={data.nutrition}
+              depth={depth}
+              target={target?.kind === 'target' ? target.kcal : null}
+            />
+          ) : null}
+        </>
+      ) : null}
+      <Button
+        label={choosing ? 'Done choosing' : 'Choose charts'}
+        variant="secondary"
+        onPress={() => setChoosing(!choosing)}
+      />
+      {choosing ? (
+        <Card>
+          {CHARTS.map((chart) => (
+            <CheckRow
+              key={chart}
+              label={CHART_NAMES[chart]}
+              checked={show(chart)}
+              onChange={(on) =>
+                change({ charts: on ? [...charts, chart] : charts.filter((c) => c !== chart) })
+              }
+            />
+          ))}
+        </Card>
+      ) : null}
+    </Screen>
+  );
 }

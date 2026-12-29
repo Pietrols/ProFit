@@ -1137,3 +1137,17 @@ keyboard controls, rapid adjustments, invalid/blank/zero/comma values, incomplet
 correction, distinct drafts, native large text, focus/spoken output and offline process
 recovery. Keep unobserved scenarios pending or blocked. An installable client or successful
 native compilation cannot supply those observations. Do not tick 5.8.7 or start 5.8.8 yet.
+
+## Corrections summary, 29 December 2026
+
+Steps 5.8.8 to 5.8.12 are complete in code. What changed since the last checkpoint:
+
+| Step | Result | Evidence |
+|---|---|---|
+| 5.8.8 History | Already built on 23 October. The CI failure on that commit was a click landing while the list moved, not a product fault | Four browser runs pass (320 and 390 px, dark and light), offline included |
+| 5.8.9 Rest day | One tap from Home, undo, stable occurrence id (D57) | `restDays.test.ts` |
+| 5.8.10 Plates and sides | Exact plate search and left/right logging (D58, D59) | `plates.test.ts`, `sides.test.ts`, server schema tests |
+| 5.8.11 Timers and alerts | Sleep, pause and resume tested; plain status and the right settings page (D60) | `timers.test.ts`, `alertStatus.test.ts` |
+| 5.8.12 Regression | Session progress in plain words, finish controls split out of the workout screen | Full mobile, backend and browser suites |
+
+Still open: step 5.7, the real phone check. Nothing here claims a phone result.

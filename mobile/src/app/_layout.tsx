@@ -12,12 +12,18 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo } from 'react';
 import { AuthProvider, useArea } from '@/features/auth/AuthProvider';
+import { BrokenScreen } from '@/features/problems/BrokenScreen';
+import { ProblemReports, watchForProblems } from '@/features/problems/ProblemReports';
+import { Reminders } from '@/features/reminders/Reminders';
 import { SyncProvider } from '@/features/sync/SyncProvider';
 import { WorkoutAlerts } from '@/features/workouts/WorkoutAlerts';
 import { ThemeProvider, useAppTheme } from '@/theme/ThemeProvider';
 import { fontFamilies } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
+watchForProblems();
+
+export { BrokenScreen as ErrorBoundary };
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -33,9 +39,12 @@ export default function RootLayout() {
   return (
     <ThemeProvider>
       <AuthProvider>
+        <ProblemReports />
         <SyncProvider>
           <WorkoutAlerts>
-            <ThemedNavigation />
+            <Reminders>
+              <ThemedNavigation />
+            </Reminders>
           </WorkoutAlerts>
         </SyncProvider>
       </AuthProvider>
@@ -94,7 +103,21 @@ function ThemedNavigation() {
           <Stack.Screen name="plans/habit" options={{ title: 'Daily habit' }} />
           <Stack.Screen name="plans/day" options={{ title: 'Day editor' }} />
           <Stack.Screen name="progress" options={{ title: 'Progress' }} />
-          <Stack.Screen name="coach" options={{ title: 'Coach' }} />
+          <Stack.Screen name="weight" options={{ title: 'Body weight' }} />
+          <Stack.Screen name="coach/index" options={{ title: 'Coach' }} />
+          <Stack.Screen name="coach/plan" options={{ title: 'Coach' }} />
+          <Stack.Screen name="coach/review" options={{ title: 'Coach' }} />
+          <Stack.Screen name="meals/entry" options={{ title: 'Food' }} />
+          <Stack.Screen name="meals/usual" options={{ title: 'Usual foods' }} />
+          <Stack.Screen name="meals/calendar" options={{ title: 'Calendar' }} />
+          <Stack.Screen name="meals/settings" options={{ title: 'Food settings' }} />
+          <Stack.Screen name="community/index" options={{ title: 'Community' }} />
+          <Stack.Screen name="community/new" options={{ title: 'Share' }} />
+          <Stack.Screen name="community/profile" options={{ title: 'Public profile' }} />
+          <Stack.Screen name="community/share/[id]" options={{ title: 'Shared plan' }} />
+          <Stack.Screen name="community/person/[id]" options={{ title: 'Profile' }} />
+          <Stack.Screen name="account" options={{ title: 'Your data' }} />
+          <Stack.Screen name="reminders" options={{ title: 'Reminders' }} />
           <Stack.Screen name="profile" options={{ title: 'Edit profile' }} />
           <Stack.Screen name="exercises/index" options={{ title: 'Exercises' }} />
           <Stack.Screen name="exercises/[id]" options={{ title: 'Exercise' }} />

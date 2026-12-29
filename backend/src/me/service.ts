@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import type { Db } from '../db/client.js';
 import { profiles, users } from '../db/schema.js';
 import { unauthorized } from '../lib/errors.js';
+import type { MediaStore } from '../media/store.js';
 import { profileDto, userDto } from './dto.js';
 import type { ProfilePatch } from './schema.js';
 
@@ -30,4 +31,11 @@ export async function updateMe(db: Db, userId: string, patch: ProfilePatch, now:
     }
   });
   return getMe(db, userId);
+}
+
+// Every table belongs to a user, so removing the user removes their rows, sign-ins, shares, likes and
+// follows. Photos go last: if that fails, the daily clean-up finds files without a row.
+export async function deleteAccount(db: Db, store: MediaStore, userId: string): Promise<void> {
+  await db.delete(users).where(eq(users.id, userId));
+  await store.removeOwner(userId);
 }

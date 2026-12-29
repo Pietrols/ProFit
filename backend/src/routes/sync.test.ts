@@ -5,6 +5,7 @@ import type { GoogleVerifier } from '../auth/google.js';
 import { loadConfig } from '../config.js';
 import { unauthorized } from '../lib/errors.js';
 import { createLogger } from '../lib/logger.js';
+import { COLLECTION_NAMES } from '../sync/collections.js';
 import { openTestDatabase, resetTables } from '../test/db.js';
 
 const database = openTestDatabase();
@@ -171,18 +172,7 @@ describe('sync', () => {
 
     const nothingNew = await pullAs(token, cursor);
     expect(nothingNew.body).toEqual({
-      changes: {
-        weight_entries: [],
-        custom_exercises: [],
-        exercise_favourites: [],
-        plans: [],
-        plan_days: [],
-        plan_exercises: [],
-        daily_habit: [],
-        workout_sessions: [],
-        set_logs: [],
-        session_items: [],
-      },
+      changes: Object.fromEntries(COLLECTION_NAMES.map((name) => [name, []])),
       cursor,
       hasMore: false,
     });

@@ -57,6 +57,41 @@
       "when": 1792708153990,
       "tag": "0007_media_file_revision",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798510575070,
+      "tag": "0008_progression_habits",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798511502662,
+      "tag": "0009_nutrition",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798512559594,
+      "tag": "0010_community",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798513123569,
+      "tag": "0011_coach",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798514405985,
+      "tag": "0012_safety",
+      "breakpoints": true
     }
   ]
 }

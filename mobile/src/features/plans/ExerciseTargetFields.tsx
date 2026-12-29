@@ -4,6 +4,12 @@ import { TextField } from '@/ui/TextField';
 import type { TargetForm } from './exerciseForm';
 import { LOG_FIELDS, type LogField } from './types';
 
+const logFieldName = (field: LogField) => {
+  if (field === 'RPE') return 'Effort (RPE)';
+  if (field === 'sides') return 'Left and right';
+  return field[0]!.toUpperCase() + field.slice(1);
+};
+
 export function ExerciseTargetFields({
   form,
   setForm,
@@ -57,17 +63,14 @@ export function ExerciseTargetFields({
       <MultiChipGroup
         disabled={busy}
         label="Log each set"
-        options={LOG_FIELDS.map((value) => ({
-          value,
-          label: value === 'RPE' ? 'Effort (RPE)' : value[0]!.toUpperCase() + value.slice(1),
-        }))}
+        options={LOG_FIELDS.map((value) => ({ value, label: logFieldName(value) }))}
         values={fields}
         onToggle={(field) =>
           setFields((prev) =>
             prev.includes(field) ? prev.filter((f) => f !== field) : [...prev, field],
           )
         }
-        hint="Choose the fields you want to fill in during a session."
+        hint="Choose the fields you want to fill in during a session. Left and right is for one-arm and one-leg work: reps are logged for each side and the weight is the load on one side."
       />
     </>
   );

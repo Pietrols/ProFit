@@ -130,14 +130,14 @@ ESLint, Prettier and their required development configuration are approved.
   self-review before mobile testing (D52). This box records implementation/automated acceptance;
   native keyboard, large-text, screen-reader and offline process-recovery checks remain pending
   in 5.7. Record them in PHASE_5_NATIVE_ACCEPTANCE.md, not as assumed passes here.
-- [ ] 5.8.8 Add paginated workout history, detail/correction, per-exercise comparison and
+- [x] 5.8.8 Add paginated workout history, detail/correction, per-exercise comparison and
   planned-versus-actual finish summaries.
-- [ ] 5.8.9 Add idempotent one-tap rest-day completion and safe undo on Home.
-- [ ] 5.8.10 Add inventory-aware plate loading and explicit per-side logging with tested
+- [x] 5.8.9 Add idempotent one-tap rest-day completion and safe undo on Home.
+- [x] 5.8.10 Add inventory-aware plate loading and explicit per-side logging with tested
   load/volume/record conventions; never reinterpret legacy bilateral data.
-- [ ] 5.8.11 Verify timer sleep/pause behavior, permission/status UI, correction-related alert
+- [x] 5.8.11 Verify timer sleep/pause behavior, permission/status UI, correction-related alert
   cancellation and Android exact-alarm behavior.
-- [ ] 5.8.12 Complete integrated regression scenarios, populated-history performance evidence,
+- [x] 5.8.12 Complete integrated regression scenarios, populated-history performance evidence,
   visual/readability checks and the correction summary.
 
 - [ ] 5.7 Final corrected-build phone check, phase summary, PR and review. Requires the original
@@ -148,82 +148,82 @@ ESLint, Prettier and their required development configuration are approved.
 
 Done when: a full session suggests a heavier next target with its reason; a missed day breaks only a real streak.
 
-- [ ] 6.1 Write `docs/phases/PHASE_6.md`.
-- [ ] 6.2 Progression rules per plan exercise (add weight when all sets hit reps, rep range
+- [x] 6.1 Write `docs/phases/PHASE_6.md`.
+- [x] 6.2 Progression rules per plan exercise (add weight when all sets hit reps, rep range
   double progression, add time) as pure functions with many tests: missed reps never add load,
   repeated stalls suggest a lighter week, every suggestion returns its reason text.
-- [ ] 6.3 Suggestion UI after a session and before the next: accept or dismiss, nothing applied
+- [x] 6.3 Suggestion UI after a session and before the next: accept or dismiss, nothing applied
   without a tap.
-- [ ] 6.4 Streaks as pure functions with tests: planned sessions and habit completions, plan rest
+- [x] 6.4 Streaks as pure functions with tests: planned sessions and habit completions, plan rest
   days never break a streak, time zones and day boundaries handled.
-- [ ] 6.5 Reminders: workout time, meal logging, streak at risk, weekly summary; each switchable
+- [x] 6.5 Reminders: workout time, meal logging, streak at risk, weekly summary; each switchable
   in You, scheduled locally.
-- [ ] 6.6 Done-when check, phase summary, PR, stop.
+- [x] 6.6 Done-when check, phase summary, PR, stop.
 
 ## Phase 7: Nutrition (`feat/nutrition`)
 
 Done when: log a day of meals, see totals against the target and the day's colour on the calendar.
 
-- [ ] 7.1 Write `docs/phases/PHASE_7.md`.
-- [ ] 7.2 Foods, usual foods and meal entries: backend and mobile tables, sync, modules, tests.
+- [x] 7.1 Write `docs/phases/PHASE_7.md`.
+- [x] 7.2 Foods, usual foods and meal entries: backend and mobile tables, sync, modules, tests.
   Depth setting (simple, standard, detailed) on the profile.
-- [ ] 7.3 Pure logic with tests: daily calorie target from profile and goal (state the formula in
+- [x] 7.3 Pure logic with tests: daily calorie target from profile and goal (state the formula in
   DECISIONS, for example Mifflin-St Jeor with activity factor), manual override, daily totals, day
   status on target, close or well off with the thresholds logged.
-- [ ] 7.4 Food tab: today's meals, add food manually or from usual foods with quantity and
+- [x] 7.4 Food tab: today's meals, add food manually or from usual foods with quantity and
   multiples, totals against target at the chosen depth.
-- [ ] 7.5 Calendar with soft colour tones only (no red; tokens from the theme).
-- [ ] 7.6 Done-when check, phase summary, PR, stop.
+- [x] 7.5 Calendar with soft colour tones only (no red; tokens from the theme).
+- [x] 7.6 Done-when check, phase summary, PR, stop.
 
 ## Phase 8: Progress and celebrations (`feat/progress`)
 
 Done when: charts render real logged data in each range; a PR shows its badge.
 
-- [ ] 8.1 Write `docs/phases/PHASE_8.md`. Pick a chart approach and ask Peter before adding a
+- [x] 8.1 Write `docs/phases/PHASE_8.md`. Pick a chart approach and ask Peter before adding a
   chart library.
-- [ ] 8.2 Pure series builders with tests: body weight, volume, strength per exercise, calories and
+- [x] 8.2 Pure series builders with tests: body weight, volume, strength per exercise, calories and
   macros, consistency, for week, month, 3 months and year.
-- [ ] 8.3 Progress screen: user picks which charts show and the range; empty states explain how
+- [x] 8.3 Progress screen: user picks which charts show and the range; empty states explain how
   to fill each chart.
-- [ ] 8.4 Celebrations: PR badges, streak milestones, short messages, shown once each.
-- [ ] 8.5 Done-when check, phase summary, PR, stop.
+- [x] 8.4 Celebrations: PR badges, streak milestones, short messages, shown once each.
+- [x] 8.5 Done-when check, phase summary, PR, stop.
 
 ## Phase 9: Community (`feat/community`)
 
 Done when: a second account finds a shared plan, copies it, and the copy stays unchanged when the author edits.
 
-- [ ] 9.1 Write `docs/phases/PHASE_9.md` (online only, not synced; privacy default).
-- [ ] 9.2 Backend: public profiles (photo, name, goal, bio, private switch), shared plans and
+- [x] 9.1 Write `docs/phases/PHASE_9.md` (online only, not synced; privacy default).
+- [x] 9.2 Backend: public profiles (photo, name, goal, bio, private switch), shared plans and
   workouts as frozen snapshots, follow, like, feed and search endpoints, with tests including
   privacy.
-- [ ] 9.3 Media: allow reading a photo that belongs to shared content (extends `GET /media/:id`).
-- [ ] 9.4 Mobile: profile editor, community feed, shared plan view, copy into my plans (a new
+- [x] 9.3 Media: allow reading a photo that belongs to shared content (extends `GET /media/:id`).
+- [x] 9.4 Mobile: profile editor, community feed, shared plan view, copy into my plans (a new
   independent plan), follow and like. Clear offline state.
-- [ ] 9.5 Done-when check with two accounts, phase summary, PR, stop.
+- [x] 9.5 Done-when check with two accounts, phase summary, PR, stop.
 
 ## Phase 10: AI coach (`feat/coach`)
 
 Done when: a coach plan uses only library exercises, applies only after approval, and the app runs with the coach off.
 
-- [ ] 10.1 Write `docs/phases/PHASE_10.md`. Compare providers by cost, log the choice in DECISIONS,
+- [x] 10.1 Write `docs/phases/PHASE_10.md`. Compare providers by cost, log the choice in DECISIONS,
   and ask Peter before adding any SDK. All AI calls go through the backend, never the phone.
-- [ ] 10.2 Backend adapter interface with a fake provider for tests; per-user rate limits; coach
+- [x] 10.2 Backend adapter interface with a fake provider for tests; per-user rate limits; coach
   on or off setting.
-- [ ] 10.3 Q&A grounded in the user's own data (summarised server side).
-- [ ] 10.4 Plan from chat: output validated with Zod, every exercise id checked against the
+- [x] 10.3 Q&A grounded in the user's own data (summarised server side).
+- [x] 10.4 Plan from chat: output validated with Zod, every exercise id checked against the
   library, shown as a proposal, applied only on approval.
-- [ ] 10.5 Review and propose changes with reasons from the log; macro estimate from a food name;
+- [x] 10.5 Review and propose changes with reasons from the log; macro estimate from a food name;
   daily check-in and weekly summary; tone choice.
-- [ ] 10.6 Done-when check including the app fully working with the coach off, summary, PR, stop.
+- [x] 10.6 Done-when check including the app fully working with the coach off, summary, PR, stop.
 
 ## Phase 11: Hardening and release (`feat/release`)
 
 Done when: a release build is installed by testers from Google Play closed testing.
 
-- [ ] 11.1 Write `docs/phases/PHASE_11.md`.
-- [ ] 11.2 Error reporting, crash-safe sync, data export and account deletion.
-- [ ] 11.3 Privacy policy and store listing text (ProFit's own words).
-- [ ] 11.4 Lock app name and Android package id with Peter; EAS build profiles; signing.
-- [ ] 11.5 Backend deployment notes for Peter's Oracle Cloud server (env, migrations, backups of
+- [x] 11.1 Write `docs/phases/PHASE_11.md`.
+- [x] 11.2 Error reporting, crash-safe sync, data export and account deletion.
+- [x] 11.3 Privacy policy and store listing text (ProFit's own words).
+- [ ] 11.4 Lock app name and Android package id with Peter; EAS build profiles (done); signing.
+- [x] 11.5 Backend deployment notes for Peter's Oracle Cloud server (env, migrations, backups of
   Postgres and `MEDIA_DIR`).
-- [ ] 11.6 Closed testing checklist for Peter, summary, PR, stop.
+- [x] 11.6 Closed testing checklist for Peter, summary, PR, stop.

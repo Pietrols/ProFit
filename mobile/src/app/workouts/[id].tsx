@@ -7,7 +7,12 @@ import { workoutPrefill } from '@/features/workouts/workoutPrefill';
 import { structuredWorkoutResults } from '@/features/workouts/structuredResults';
 import { chooseWorkoutSlot } from '@/features/workouts/workoutSelection';
 import { SessionExercises } from '@/features/workouts/SessionExercises';
+import { AlertStatus } from '@/features/notifications/AlertStatus';
+import { Badge } from '@/features/progress/BadgesCard';
+import { NextTargets } from '@/features/progression/NextTargets';
 import { DraftSetForm } from '@/features/workouts/DraftSetForm';
+import { FinishWorkout } from '@/features/workouts/FinishWorkout';
+import { progressLine, routineLine } from '@/features/workouts/progressWords';
 import { draftResultRevision } from '@/features/workouts/draftRecord';
 import { TimerControls } from '@/features/workouts/TimerControls';
 import { TimerReadout } from '@/features/workouts/TimerReadout';
@@ -217,6 +222,7 @@ function Workout({
     }
     setConfirm(null);
   }
+  const routine = routineLine(summary);
   return (
     <Screen title={session.snapshot.dayName} scrollRef={scroll}>
       <SyncBanner />
@@ -257,8 +263,7 @@ function Workout({
         <Card>
           <AppText variant="title">{exercise.name}</AppText>
           <AppText color="text2">
-            {setLabel(next.setIndex, exercise.sets)} · {summary.completed} / {summary.total} target
-            sets logged
+            {setLabel(next.setIndex, exercise.sets)} · {progressLine(summary)}
           </AppText>
           {timer ? (
             <TimerReadout
@@ -374,13 +379,8 @@ function Workout({
       <Card>
         <AppText variant="label">{active ? 'In progress' : session.status}</AppText>
         <SessionClock startedAt={session.startedAt} endedAt={session.endedAt} />
-        <AppText>
-          {summary.completed} / {summary.total} current target sets logged
-        </AppText>
-        <AppText color="text2">
-          Original routine: {summary.originalCompleted} / {summary.originalTotal} sets logged.
-          Omitted: {summary.originalOmitted}. Additional logged sets: {summary.addedCompleted}.
-        </AppText>
+        <AppText>{progressLine(summary)}</AppText>
+        {routine ? <AppText color="text2">{routine}</AppText> : null}
       </Card>
       {active ? (
         <>
@@ -394,25 +394,17 @@ function Workout({
               resume={() => fire(() => saveTimer(timer ? resumeTimer(timer, Date.now()) : null))}
               clear={() => fire(() => saveTimer(null))}
             />
-            <AppText variant="caption" color="text2">
-              Rest alerts use your phone notifications. Silent mode and phone settings can suppress
-              or delay them.
-            </AppText>
             {alertError ? <AppText color="caution">{alertError}</AppText> : null}
-            <Button
-              label="Enable rest alerts"
-              variant="secondary"
-              disabled={busy || !ready}
-              onPress={() =>
-                fire(async () => {
-                  try {
-                    await enable();
-                    await alerts.update(user, session.id, timer);
-                  } catch (e) {
-                    report(e);
-                  }
-                })
-              }
+            <AlertStatus
+              busy={busy || !ready}
+              enable={async () => {
+                try {
+                  await enable();
+                  await alerts.update(user, session.id, timer);
+                } catch (e) {
+                  report(e);
+                }
+              }}
             />
           </Card>
         </>
@@ -420,9 +412,12 @@ function Workout({
       {summary.records
         .filter((r) => !active || r.setId === lastSet)
         .map((r) => (
-          <AppText key={`${r.setId}/${r.record.metric}`} color="accent2">
-            Personal record: {recordLabel(r.record, units)}
-          </AppText>
+          <Badge
+            key={`${r.setId}/${r.record.metric}`}
+            icon="trophy"
+            title="Personal record"
+            detail={recordLabel(r.record, units)}
+          />
         ))}
       {active ? (
         <>
@@ -449,6 +444,15 @@ function Workout({
           ) : null}
         </Card>
       )}
+      {session.status === 'completed' && !session.snapshot.restDay ? (
+        <NextTargets
+          dayId={session.dayId}
+          units={units}
+          nameOf={(id) =>
+            session.snapshot.exercises.find((row) => row.exerciseId === id)?.name ?? 'Exercise'
+          }
+        />
+      ) : null}
       {!active || confirm ? <SessionComparison detail={current} units={units} /> : null}
       <LoggedSets
         user={user}
@@ -492,42 +496,14 @@ function Workout({
         }
       />
       {active ? (
-        <>
-          {confirm ? (
-            <Card>
-              <AppText>
-                {confirm === 'abandoned'
-                  ? 'Abandon this session? Saved sets are kept, but the plan will not advance.'
-                  : `Finish with ${summary.completed} of ${summary.total} current target sets logged? Original sets omitted: ${summary.originalOmitted}.`}
-              </AppText>
-              <Button
-                label={confirm === 'abandoned' ? 'Confirm abandon' : 'Confirm finish'}
-                disabled={changesBlocked}
-                onPress={() => fire(() => finish(confirm))}
-              />
-              <Button
-                label="Keep training"
-                variant="secondary"
-                disabled={busy}
-                onPress={() => setConfirm(null)}
-              />
-            </Card>
-          ) : (
-            <>
-              <Button
-                label="Finish session"
-                disabled={changesBlocked}
-                onPress={() => setConfirm('completed')}
-              />
-              <Button
-                label="Abandon session"
-                disabled={changesBlocked}
-                variant="secondary"
-                onPress={() => setConfirm('abandoned')}
-              />
-            </>
-          )}
-        </>
+        <FinishWorkout
+          counts={summary}
+          choice={confirm}
+          choose={setConfirm}
+          finish={(choice) => fire(() => finish(choice))}
+          blocked={changesBlocked}
+          busy={busy}
+        />
       ) : null}
     </Screen>
   );

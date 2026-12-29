@@ -79,6 +79,23 @@ export async function openBrowser(base = 'http://127.0.0.1:9515') {
     );
     await settleScroll();
   }
+  // A virtualized list can mount rows after scrolling settles and move the target under another
+  // element. Find it again and retry that one case only; every other click error still fails.
+  async function clickElement(locate, attempts = 5) {
+    for (let attempt = 1; ; attempt += 1) {
+      await settleScroll();
+      const value = await locate();
+      await preparePointer(value);
+      try {
+        await command('POST', elementPath(value) + '/click', {});
+        return;
+      } catch (error) {
+        const moved = /click intercepted|stale element/.test(error.message);
+        if (!moved || attempt >= attempts) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 200));
+      }
+    }
+  }
   return {
     command,
     script,
@@ -95,16 +112,12 @@ export async function openBrowser(base = 'http://127.0.0.1:9515') {
     async clickText(text, role = 'button') {
       if (text.includes('"') || !['button', 'radio'].includes(role))
         throw new Error('Use a supported fixture role and unquoted label.');
-      await settleScroll();
-      const value = await element(`//*[@role="${role}" and normalize-space(.)="${text}"]`, 'xpath');
-      await preparePointer(value);
-      await command('POST', elementPath(value) + '/click', {});
+      await clickElement(() =>
+        element(`//*[@role="${role}" and normalize-space(.)="${text}"]`, 'xpath'),
+      );
     },
     async clickLabel(label) {
-      await settleScroll();
-      const value = await element(`[aria-label=${JSON.stringify(label)}]`);
-      await preparePointer(value);
-      await command('POST', elementPath(value) + '/click', {});
+      await clickElement(() => element(`[aria-label=${JSON.stringify(label)}]`));
     },
     async fill(label, text) {
       await settleScroll();

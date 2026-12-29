@@ -1,18 +1,19 @@
+import { isComplete, logsSides } from './sides';
 import type { WorkoutResult } from './structureTypes';
 
 const fields = ['weight', 'reps', 'time', 'distance'] as const;
 function recorded(log: WorkoutResult, field: (typeof fields)[number]) {
   return log.logFields.includes(field) ? (log.values[field] ?? null) : null;
 }
-const side = (log: WorkoutResult) => ('side' in log ? log.side : 'bilateral');
+const side = (log: WorkoutResult) => (logsSides(log.logFields) ? 'per side' : 'together');
 
 // The caller supplies two performances of the same exercise, in the same canonical units.
 // These are differences, not progression advice or a claim that a larger value is better.
 export function comparePerformances(current: WorkoutResult, previous: WorkoutResult | null) {
   if (!previous) return { reason: 'No earlier result on this page.', metrics: [] };
   if (side(current) !== side(previous))
-    return { reason: 'These entries record different sides.', metrics: [] };
-  if (current.values.done === false || previous.values.done === false)
+    return { reason: 'One entry logs each side and the other logs both together.', metrics: [] };
+  if (!isComplete(current) || !isComplete(previous))
     return { reason: 'Incomplete entries are not compared.', metrics: [] };
   const sameLoad =
     (!current.logFields.includes('weight') && !previous.logFields.includes('weight')) ||

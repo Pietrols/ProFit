@@ -1,4 +1,5 @@
 import type { Migration } from './database';
+import { NUTRITION_V10 } from './nutritionV10';
 import { timeSqlV1 } from './timeSql';
 import { WORKOUT_HISTORY_V6 } from './workoutHistoryV6';
 import { WORKOUT_HISTORY_V7 } from './workoutHistoryV7';
@@ -127,4 +128,27 @@ CREATE INDEX workout_sessions_completion ON workout_sessions (user_id, plan_id, 
   { version: 6, sql: WORKOUT_HISTORY_V6 },
   { version: 7, sql: WORKOUT_HISTORY_V7 },
   { version: 8, sql: WORKOUT_STRUCTURE_V8 },
+  {
+    version: 9,
+    sql: `
+      ALTER TABLE plan_exercises ADD COLUMN target_weight_kg REAL;
+      -- JSON progression rule, or NULL when the user does not want suggestions.
+      ALTER TABLE plan_exercises ADD COLUMN progression TEXT;
+
+      -- What was ticked off on one day. Both lists are JSON arrays of exercise ids.
+      CREATE TABLE habit_logs (
+        id TEXT PRIMARY KEY NOT NULL,
+        user_id TEXT NOT NULL,
+        date TEXT NOT NULL,
+        target_ids TEXT NOT NULL,
+        done_ids TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT,
+        dirty INTEGER NOT NULL DEFAULT 0
+      );
+      CREATE INDEX habit_logs_user_date ON habit_logs (user_id, date);
+      CREATE INDEX habit_logs_user_dirty ON habit_logs (user_id, dirty);
+    `,
+  },
+  { version: 10, sql: NUTRITION_V10 },
 ];

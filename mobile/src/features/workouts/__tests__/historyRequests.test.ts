@@ -5,17 +5,17 @@ import { session, sessionId } from './fixtures';
 it('requests only historical fields that targets cannot supply and deduplicates repeated exercises', () => {
   const current = { ...session(), id: sessionId, updatedAt: session().startedAt };
   expect(prefillHistoryRequests(current)).toEqual([
-    { exerciseId: 'Barbell_Bench_Press', field: 'weight' },
+    { exerciseId: 'Barbell_Bench_Press', field: 'weight', sides: false },
   ]);
   const exercise = current.snapshot.exercises[0]!;
   exercise.targetReps = null;
   exercise.logFields = ['reps', 'weight', 'time', 'distance', 'rest', 'RPE', 'notes', 'done'];
   current.snapshot.exercises.push({ ...exercise });
   expect(prefillHistoryRequests(current)).toEqual([
-    { exerciseId: exercise.exerciseId, field: 'weight' },
-    { exerciseId: exercise.exerciseId, field: 'reps' },
-    { exerciseId: exercise.exerciseId, field: 'time' },
-    { exerciseId: exercise.exerciseId, field: 'distance' },
+    { exerciseId: exercise.exerciseId, field: 'weight', sides: false },
+    { exerciseId: exercise.exerciseId, field: 'reps', sides: false },
+    { exerciseId: exercise.exerciseId, field: 'time', sides: false },
+    { exerciseId: exercise.exerciseId, field: 'distance', sides: false },
   ]);
   current.snapshot.exercises.forEach((e) => {
     e.targetTimeSeconds = 30;

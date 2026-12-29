@@ -1,13 +1,20 @@
 import { kgToLb, lbToKg } from '../weight/units';
-import type { LogField } from '../plans/types';
+import { LOG_FIELDS, type LogField } from '../plans/types';
+import { logsSides, withSides } from './sides';
 import type { SetValues } from './types';
-export type Draft = Partial<Record<LogField, string>>;
+// Left and right reps are typed into their own boxes; every other box is a log field.
+export const DRAFT_FIELDS = [...LOG_FIELDS, 'repsLeft', 'repsRight'] as const;
+export type DraftField = (typeof DRAFT_FIELDS)[number];
+export type Draft = Partial<Record<DraftField, string>>;
 export type SetDraftEntry = { original: SetValues; draft: Draft };
 export type Units = 'metric' | 'imperial';
-export function fieldLabel(field: LogField, units: Units): string {
+export function fieldLabel(field: DraftField, units: Units, perSide = false): string {
   return {
     reps: 'Reps',
-    weight: `Weight (${units === 'imperial' ? 'lb' : 'kg'})`,
+    repsLeft: 'Left reps',
+    repsRight: 'Right reps',
+    sides: 'Each side',
+    weight: `${perSide ? 'Weight per side' : 'Weight'} (${units === 'imperial' ? 'lb' : 'kg'})`,
     time: 'Time (seconds)',
     distance: `Distance (${units === 'imperial' ? 'mi' : 'metres'})`,
     rest: 'Rest (seconds)',
@@ -40,7 +47,12 @@ export function parseSetDraft(
 ): SetValues {
   const initial = setDraft(original, units);
   const result: SetValues = {};
-  for (const field of fields) {
+  const sides = logsSides(fields);
+  const typed = fields.flatMap((field): Exclude<DraftField, 'sides'>[] => {
+    if (field === 'sides') return [];
+    return field === 'reps' && sides ? ['repsLeft', 'repsRight'] : [field];
+  });
+  for (const field of typed) {
     const value = draft[field];
     if (value === undefined || !value.trim()) continue;
     if (field === 'notes') {
@@ -68,7 +80,7 @@ export function parseSetDraft(
             : number
         : number;
   }
-  return result;
+  return sides ? withSides(result) : result;
 }
 
 export function timerConfig(

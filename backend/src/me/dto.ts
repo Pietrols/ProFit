@@ -21,6 +21,10 @@ export function profileDto(profile: Profile) {
     heightCm: profile.heightCm,
     daysPerWeek: profile.daysPerWeek,
     limitations: profile.limitations,
+    nutritionDepth: profile.nutritionDepth,
+    calorieTarget: profile.calorieTarget,
+    coachEnabled: profile.coachEnabled,
+    coachTone: profile.coachTone,
     onboardingStatus: profile.onboardingStatus,
     updatedAt: profile.updatedAt.toISOString(),
   };

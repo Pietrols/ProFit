@@ -1,4 +1,5 @@
 import type { SessionItemsView } from './sessionItemsView';
+import { isComplete } from './sides';
 import { plannedItemId } from './structureIdentity';
 import { capturePerformanceTargets } from './structureTargets';
 import type { PerformanceTargets, SessionItem } from './structureTypes';
@@ -68,9 +69,7 @@ export function compareSession(
   const rows: ComparedExercise[] = [...originals, ...additional].map(({ id, original }) => {
     const item = items.get(id) ?? null;
     const completedSlots = new Set(
-      (results.get(id) ?? [])
-        .filter((row) => row.log.values.done !== false)
-        .map((row) => row.log.setIndex),
+      (results.get(id) ?? []).filter((row) => isComplete(row.log)).map((row) => row.log.setIndex),
     );
     const currentTargetSets =
       item && !item.deletedAt && item.state === 'active' ? item.exercise.sets : 0;
@@ -95,7 +94,7 @@ export function compareSession(
         : null,
       sets: (results.get(id) ?? []).map((result) => ({
         result,
-        complete: result.log.values.done !== false,
+        complete: isComplete(result.log),
         metrics: compareSetTargets(result),
       })),
       completed: completedSlots.size,

@@ -1,5 +1,6 @@
 import { LOG_FIELDS, type LogField } from '../plans/types';
-import type { SessionInput, SetInput, WorkoutSnapshot } from './types';
+import { validSides } from './sides';
+import type { SessionInput, SetInput, SetValues, WorkoutSnapshot } from './types';
 
 // These bounds mirror the strict wire schemas in backend/src/sync/collections.ts.
 type ObjectValue = Record<string, unknown>;
@@ -29,7 +30,8 @@ export const validTime = (v: unknown): v is string =>
 const fields = (v: unknown): v is LogField[] =>
   Array.isArray(v) &&
   v.length > 0 &&
-  v.length <= 8 &&
+  v.length <= LOG_FIELDS.length &&
+  (!v.includes('sides') || v.includes('reps')) &&
   v.every((f) => LOG_FIELDS.includes(f)) &&
   new Set(v).size === v.length;
 
@@ -88,7 +90,9 @@ export function validateSnapshotExercise(value: unknown): string | null {
       'targetDistanceMetres',
       'restSeconds',
       'logFields',
+      'targetWeightKg',
     ]) ||
+    (value.targetWeightKg != null && !number(value.targetWeightKg, 0, 2000)) ||
     typeof value.exerciseId !== 'string' ||
     !/^[A-Za-z0-9_-]{1,100}$/.test(value.exerciseId) ||
     !name(value.name) ||
@@ -134,6 +138,8 @@ export function validateLoggedValues(logFields: unknown, values: unknown): strin
   if (!fields(logFields) || !object(values)) return 'Check the set details.';
   const limits: Record<string, number> = {
     reps: 1000,
+    repsLeft: 1000,
+    repsRight: 1000,
     weight: 2000,
     time: 86400,
     distance: 1000000,
@@ -141,16 +147,18 @@ export function validateLoggedValues(logFields: unknown, values: unknown): strin
     RPE: 10,
   };
   for (const [field, v] of Object.entries(values)) {
-    if (!logFields.includes(field as LogField)) return 'Only selected fields can be logged.';
+    const selected = field === 'repsLeft' || field === 'repsRight' ? 'sides' : field;
+    if (!logFields.includes(selected as LogField)) return 'Only selected fields can be logged.';
     if (
       field === 'notes'
         ? typeof v !== 'string' || v.length > 2000
         : field === 'done'
           ? typeof v !== 'boolean'
-          : !number(v, 0, limits[field] ?? -1) || (field === 'reps' && !Number.isInteger(v))
+          : !number(v, 0, limits[field] ?? -1) || (field.startsWith('reps') && !Number.isInteger(v))
     )
       return 'Check the logged value and its limits.';
   }
+  if (!validSides(logFields, values as SetValues)) return 'Check the left and right reps.';
   if (
     !Object.values(values).some(
       (v) => typeof v === 'number' || v === true || (typeof v === 'string' && v.trim().length > 0),

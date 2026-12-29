@@ -597,3 +597,184 @@ React Native Web ScrollView adapter dismisses the keyboard for every scroll when
 selected, including focus-driven/programmatic scrolling. Use none for web ScrollViews and keep
 the native on-drag policy. Test programmatic scroll focus retention with real browser input;
 do not fake input values, suppress animations or relabel this as physical keyboard acceptance.
+
+## D56. Peter asked for phases 5 to 11 to be built in one run
+On 29 December 2026 Peter asked Claude to build phases 5 to 11 to completion. That replaces the
+"stop and ask at the end of each phase" rule for this run, and lets Phase 6 start before the 5.7
+phone gate. It does not mark any phone check as passed. Each phase keeps its own branch, small
+commits and pull request, stacked on the one before, and none is merged without Peter. All phone
+checks are collected in `docs/PHONE_TEST.md` so one session covers every phase.
+The app has never been released, so new work adds no compatibility layer for old data or old
+app versions.
+
+## D57. One rest day, one record
+A rest day is a completed session with no sets, start equal to end. Its id is derived from the
+user, plan, day and occurrence: the date for a weekly plan, the completion before it for a cycle.
+A repeated tap, a retry or a second phone therefore writes the same record. Undo tombstones it and
+is refused once the next day has been started. Home hides a second rest-day button until the date
+changes, so a double tap cannot skip two days of a cycle.
+
+## D58. Left and right reps are a log field
+`sides` joins the log fields, so no table changes. With it, `repsLeft` and `repsRight` are stored
+and `reps` is the lower of the two, or absent until both exist. Weight is the load on one side.
+Volume counts every rep on both sides. A set with one side recorded is saved but incomplete: it
+does not count towards targets, records or volume. Per-side results are never compared with, or
+prefilled from, two-handed results of the same exercise.
+
+## D59. Plates are searched exactly and stay on the phone
+The calculator tries exact combinations from the pairs available, because taking the biggest plate
+first misses some totals. It shows the closest lighter load when the plates cannot make the weight
+and never suggests a heavier one. Bar, collars and plates describe the gym, not the person, so they
+are stored per phone and do not sync. Changing the weight always needs a tap.
+
+## D60. Alert status says only what the app can know
+expo-notifications schedules an exact alarm when Android allows it and an inexact one otherwise,
+and offers no way to read which. The status therefore says alerts are on and where to allow alarms
+if they come late. It never claims that a rest alert will be exact.
+
+## D61. Progression is worked out from the log each time
+The next target is calculated from up to eight recent sessions of that plan day and never stored
+as a counter, so correcting an old set corrects the suggestion. A suggestion appears only while the
+plan still has the targets of the newest session: accepting it, or editing the plan by hand, makes
+it go quiet. The working weight is the lightest set of the session. Three sessions in a row short of
+the same target suggest about 10 percent less, rounded down to a whole step. "Easier today" sessions
+are ignored in both directions. "Not now" is remembered on that phone until the next session.
+New load exercises start with "add 2.5 kg", bodyweight ones with a five-rep range, holds with
+"add 5 seconds". All can be changed or switched off per exercise.
+
+## D62. What keeps a streak
+The training streak counts days with a completed workout. In a weekly plan every planned training
+day needs a workout; unplanned days are rest. That schedule is only enforced from the day it last
+changed, so switching days does not break a streak built on the old ones. In a cycle, or with no
+plan, two workouts may be up to `max(3, ceil(7 / days per week) + 1)` days apart (four days when
+the profile does not say). Recorded rest days hold the chain together and never add to it. Today
+cannot break a streak. The habit streak counts finished days in a row, up to today or yesterday.
+
+## D63. Reminders are planned a week ahead on the phone
+The phone holds the exact notifications for the next seven days and plans them again on every
+edit, sync and return to the app. That lets a reminder be skipped when its job is already done, with
+no server involved. After a week without opening the app they stop. Settings stay on the phone,
+because that is where they ring. All reminders start switched off.
+
+## D64. How the calorie target is worked out
+Resting calories use the Mifflin-St Jeor equation: `10 x kg + 6.25 x cm - 5 x age`, plus 5 for men
+or minus 161 for women. With no sex given, the midpoint (-78). That is multiplied by an activity
+factor from training days per week: 1.375 up to two days or unknown, 1.55 for three to five, 1.725
+for six or seven. The goal then changes it: weight loss -15 percent, bodybuilding +10, powerlifting
++5, others 0. Results round to 10 kcal. A manual target replaces all of this.
+Macros: protein 1.4 to 1.8 g per kg by goal, capped at 35 percent of calories; fat 30 percent;
+carbs the rest. Day status: within 10 percent on target, within 20 close, otherwise away. Today is
+"in progress" until it is over the target. Past days are coloured against the target of today,
+because old targets are not stored.
+
+## D65. Limits that protect people
+No target is calculated or accepted below 1200 kcal. Anyone under 18 gets no target and no day
+colours, whatever number is set, because the formula is for adults. Someone with a BMI under 18.5
+never gets a deficit. The settings screen says the number is an estimate, not medical advice.
+
+## D66. No food database in this phase
+People enter foods themselves and keep the usual ones. Bundling a national database would add
+thousands of foods that do not include most local meals. USDA FoodData Central (public domain) is
+the first candidate if search is wanted later. Unknown nutrients are stored as unknown, and totals
+that include them say "at least".
+
+## D67. Charts without a chart library
+Charts are drawn with ordinary React Native views: bars as boxes, lines as thin rotated strips. The
+app needs five simple single-series charts, so a library would add native code, size and upgrades
+for little. Each chart has one axis, one colour from the theme and one spoken summary. Bars start at
+zero; lines do not. Empty slots are drawn empty, never as zero. The view (range, charts, exercise)
+is remembered on the phone.
+
+## D68. What counts as a record or a badge
+A record on Progress is the best estimated single (1RM from sets of ten reps or fewer) that beat an
+earlier session. A first session sets the starting point and is not a record. Badges are for turning
+up: total workouts, workouts in a row and habit days in a row. Each is celebrated once on Home; a
+phone that has never shown one celebrates only what was reached that day, so signing in on a new
+phone does not replay old news. Seen badges are stored on the phone.
+
+## D69. Community is private until someone chooses otherwise
+Profiles start private. Sharing needs a public profile and the share screen asks for that in plain
+words. Going private hides the profile, shares and photos together, and the server answers "not
+found" so it never confirms that a private person exists. Photos of others are cached for at most
+five minutes by the server's headers; a phone that already downloaded one keeps its file.
+
+## D70. A share is a frozen bundle without personal numbers
+A share holds days, targets, rules and the custom exercises they need. The server refuses any
+other field. The author's target weights are left out: they describe the person, not the plan.
+Copying creates new ids for everything, including custom exercises and their photos, so later edits
+or deletion by the author change nothing. Copies start inactive. Limits: 31 days, 40 exercises a
+day, 50 custom exercises, 20 shares a day.
+
+## D71. Moderation is still missing on purpose (replaced by D77)
+SPEC section 5 leaves reporting and review tools to v2 and says they must exist before the community
+opens beyond the founding gym. That still holds. Google Play also expects apps with user content to
+offer reporting and blocking, so this has to be settled before a public store release (see the
+release checklist in Phase 11).
+
+## D72. Which AI provider: Groq to start, Peter decides
+The adapter speaks the common chat completions format, so this is a setting, not a commitment. Prices
+found on 29 December 2026 in US dollars per million tokens (read / written). They come from price
+comparison sites, because the providers' own pages could not be opened during this work: check the
+provider's page before paying.
+
+| Provider and model | Price | Fit |
+|---|---|---|
+| Groq `openai/gpt-oss-120b` | 0.33 / 0.71 | Fast, open model, free tier of about 1,000 requests a day |
+| Groq `openai/gpt-oss-20b` | 0.17 / 0.36 | Cheaper, weaker at long plans |
+| DeepSeek `deepseek-flash` | 0.15 / 0.60, double at peak hours | Cheap, slower at peak |
+| Gemini 2.5 Flash-Lite | 0.10 / 0.40 | Cheapest paid; the free tier may train on what people write |
+| Ollama on our own server | server cost only | Most private, needs far more memory than a small server has |
+
+A question sends roughly 2,000 tokens and gets back 300, so about 0.001 dollars on the first row; a
+plan is a few times that. The recommendation is Groq's 120B model on the free tier while the gym
+tests, then a small prepaid balance. A free tier that trains on personal training and health notes is
+ruled out. Before launch, read the chosen provider's data terms and name it in the privacy policy.
+
+## D73. The coach proposes, the phone decides
+The server never writes to plans or logs. A plan proposal is saved through the same code as a copied
+community plan, inactive, with the app's own progression rules. A review change is applied only if the
+exercise is still exactly as it was when the review was made. The coach has no field for weights: the
+progression engine owns those. Ideas turned down are kept on the phone (last 30) and sent along so
+they are not repeated.
+
+## D74. Check-ins are asked for, not automatic
+The daily check-in and weekly summary appear when the user taps, and are kept for that day. An
+automatic message each morning would send records and spend a request for people who never read it.
+The optional reminder does the nudging. Chat history stays on the phone; the last eight turns go
+along with a new question.
+
+## D75. The coach's daily limit counts answers, not attempts
+Thirty requests a person a day by default (`COACH_DAILY_LIMIT`), counted in the database before the
+call and given back if the provider fails. The day changes at midnight UTC, 02:00 in Zambia.
+
+## D76. Library warnings before release (29 December 2026)
+The backend took the patched Zod, body-parser and qs releases and now reports no known problems. In the
+app only five build and network helpers were moved to patched versions inside their allowed ranges
+(node-forge, cross-spawn, ws, semver, terser). `npm audit fix` was tried and undone: it pulled SDK 58
+copies of the router and screens in beside the SDK 57 ones, which breaks native builds.
+
+What is still flagged in the app: glob, minimatch, uuid and Zod 3 are used only while building or
+linting. `decode-uri-component` ships in the app through Expo Router: a badly made link could freeze
+the app until it is closed, and could not read or change anything. The fix comes with Expo SDK 58, which
+is the first upgrade to make after launch.
+
+## D77. Report and block come forward from v2
+SPEC section 5 left moderation for v2, but the goal of Phase 11 is Google Play, which asks apps with user
+content for rules, reporting and blocking, and apps with AI answers for a way to flag one. The smallest
+version is built. A moderator uses a script on the server; a review screen stays in v2. Someone removed by
+a moderator can still start again with a new Google account: that also waits for v2.
+
+## D78. Errors go to our own server log
+No outside crash service and no new dependency. The app sends the error type, code location, version and
+phone type. Messages are sent only for error types whose text the JavaScript engine writes, because other
+messages may quote the user. Crashes in native code and promises nobody handles are not covered: Android
+vitals shows the first kind. Production code locations are minified, so keep the source map of each build.
+
+## D79. Deleting an account is immediate
+There is no waiting period and no undo. Every request checks that the account still exists, one lookup by
+key, so other phones are signed out at once. They keep their local copy until the app is removed, and the
+screen says so. Backups hold the data for up to 30 more days.
+
+## D80. Limits live in memory
+60 sign-in calls a minute per address and 300 requests a minute per person. One server process runs, so
+no shared store is needed. If there are ever two, this has to move to the database.

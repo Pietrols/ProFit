@@ -11,6 +11,8 @@ const item: PlanExercise = {
   targetTimeSeconds: 30,
   targetDistanceMetres: null,
   restSeconds: 60,
+  targetWeightKg: null,
+  progression: null,
   logFields: ['time'],
 };
 describe('target form', () => {

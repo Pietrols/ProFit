@@ -26,8 +26,11 @@ export const LOG_FIELDS = [
   'RPE',
   'notes',
   'done',
+  'sides',
 ] as const;
 export const exerciseId = z.string().regex(/^[A-Za-z0-9_-]{1,100}$/, 'must be an exercise id');
+// The load planned for an exercise. Matches the limit on a logged weight.
+export const targetWeightKg = z.number().min(0).max(2000).nullable();
 export const name = z.string().trim().min(1).max(80);
 export const exerciseTargetFields = {
   sets: z.number().int().min(1).max(100),
@@ -38,6 +41,7 @@ export const exerciseTargetFields = {
   logFields: z
     .array(z.enum(LOG_FIELDS))
     .min(1)
-    .max(8)
-    .refine((v) => new Set(v).size === v.length, 'log fields must be unique'),
+    .max(LOG_FIELDS.length)
+    .refine((v) => new Set(v).size === v.length, 'log fields must be unique')
+    .refine((v) => !v.includes('sides') || v.includes('reps'), 'left and right need reps'),
 };

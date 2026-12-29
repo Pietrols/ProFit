@@ -10,6 +10,8 @@ import {
 import { AppState } from 'react-native';
 import { getAppDatabase } from '@/lib/db/appDatabase';
 import type { Database } from '@/lib/db/database';
+import { kvStore } from '@/lib/storage/local';
+import { finishLeaving } from '../account/localAccount';
 import { useAuth, useAuthStore } from '../auth/AuthProvider';
 import { mediaFiles } from '../media/files';
 import { createMediaSync, type MediaSync } from '../media/mediaSync';
@@ -34,9 +36,14 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const [failed, setFailed] = useState<string | null>(null);
 
   useEffect(() => {
-    getAppDatabase().then(setDb, (error: unknown) =>
-      setFailed(error instanceof Error ? error.message : String(error)),
-    );
+    getAppDatabase()
+      .then(async (opened) => {
+        // Usually nothing to do. A failure here waits for the next start instead of blocking the app.
+        const phone = { db: opened, store: kvStore, files: mediaFiles };
+        await finishLeaving(phone).catch(() => undefined);
+        setDb(opened);
+      })
+      .catch((error: unknown) => setFailed(error instanceof Error ? error.message : String(error)));
   }, []);
 
   const photos = useMemo(

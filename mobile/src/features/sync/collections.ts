@@ -74,11 +74,21 @@ export const planExercisesCollection: Collection = {
     { column: 'target_distance_metres', wire: 'targetDistanceMetres' },
     { column: 'rest_seconds', wire: 'restSeconds' },
     { column: 'log_fields', wire: 'logFields', json: true },
+    { column: 'target_weight_kg', wire: 'targetWeightKg' },
+    { column: 'progression', wire: 'progression', json: true, nullable: true },
   ],
 };
 export const dailyHabitCollection: Collection = {
   name: 'daily_habit',
   fields: [{ column: 'exercise_ids', wire: 'exerciseIds', json: true }],
+};
+export const habitLogsCollection: Collection = {
+  name: 'habit_logs',
+  fields: [
+    { column: 'date', wire: 'date' },
+    { column: 'target_ids', wire: 'targetIds', json: true },
+    { column: 'done_ids', wire: 'doneIds', json: true },
+  ],
 };
 export const workoutSessionsCollection: Collection = {
   name: 'workout_sessions',
@@ -107,6 +117,44 @@ const legacySetLogsCollection: Collection = {
 };
 export const setLogsCollection = withWorkoutResultFields(legacySetLogsCollection);
 
+const nutrientFields = [
+  { column: 'kcal', wire: 'kcal' },
+  { column: 'protein_g', wire: 'proteinG' },
+  { column: 'carbs_g', wire: 'carbsG' },
+  { column: 'fat_g', wire: 'fatG' },
+  { column: 'fibre_g', wire: 'fibreG' },
+  { column: 'sodium_mg', wire: 'sodiumMg' },
+];
+export const usualFoodsCollection: Collection = {
+  name: 'usual_foods',
+  fields: [
+    { column: 'name', wire: 'name' },
+    { column: 'serving', wire: 'serving' },
+    ...nutrientFields,
+  ],
+};
+export const mealEntriesCollection: Collection = {
+  name: 'meal_entries',
+  fields: [
+    { column: 'date', wire: 'date' },
+    { column: 'meal', wire: 'meal' },
+    { column: 'name', wire: 'name' },
+    { column: 'serving', wire: 'serving' },
+    { column: 'quantity', wire: 'quantity' },
+    ...nutrientFields,
+    { column: 'usual_food_id', wire: 'usualFoodId' },
+    { column: 'source', wire: 'source' },
+    { column: 'logged_at', wire: 'loggedAt' },
+  ],
+};
+export const waterDaysCollection: Collection = {
+  name: 'water_days',
+  fields: [
+    { column: 'date', wire: 'date' },
+    { column: 'millilitres', wire: 'millilitres' },
+  ],
+};
+
 export const syncedCollections: Collection[] = [
   weightEntriesCollection,
   customExercisesCollection,
@@ -115,9 +163,13 @@ export const syncedCollections: Collection[] = [
   planDaysCollection,
   planExercisesCollection,
   dailyHabitCollection,
+  habitLogsCollection,
   workoutSessionsCollection,
   setLogsCollection,
   sessionItemsCollection,
+  usualFoodsCollection,
+  mealEntriesCollection,
+  waterDaysCollection,
 ];
 
 type Row = Record<string, unknown>;

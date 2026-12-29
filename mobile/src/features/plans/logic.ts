@@ -91,10 +91,12 @@ export function moveHabit(ids: string[], index: number, direction: -1 | 1): stri
 export function targetSummary(
   exercise: import('./types').PlanExerciseInput,
   difficulty: Difficulty,
+  formatKg: (kg: number) => string = (kg) => `${kg} kg`,
 ): string {
   const targets = scaleTargets(exercise, difficulty);
   const values = [
     targets.targetReps === null ? null : `${targets.targetReps} reps`,
+    exercise.targetWeightKg === null ? null : formatKg(exercise.targetWeightKg),
     targets.targetTimeSeconds === null ? null : `${targets.targetTimeSeconds} seconds`,
     targets.targetDistanceMetres === null ? null : `${targets.targetDistanceMetres} metres`,
   ].filter(Boolean);

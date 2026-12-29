@@ -1,6 +1,7 @@
 import { sessionInput, validateSession, validUuid } from './model';
 import { resolveRecordRevisions } from './recordOrder';
 import type { SessionItemsView } from './sessionItemsView';
+import { isComplete } from './sides';
 import { resultValidatorForItem } from './structureModel';
 import type { PerformanceTargets, WorkoutResult } from './structureTypes';
 import type { WorkoutSession } from './types';
@@ -84,7 +85,7 @@ export function workoutResultsView(
       Date.parse(a.log.loggedAt) - Date.parse(b.log.loggedAt) || a.log.id.localeCompare(b.log.id),
   );
   return {
-    results: loggedResults.filter((result) => result.log.values.done !== false),
+    results: loggedResults.filter((result) => isComplete(result.log)),
     loggedResults,
     unavailableResultIds: [...unavailable].sort(),
     available: itemView.available && unavailable.size === 0,

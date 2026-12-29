@@ -3,10 +3,21 @@ import { AppText } from '@/ui/AppText';
 import { Button } from '@/ui/Button';
 import { TextField } from '@/ui/TextField';
 import type { SnapshotExercise, SetValues } from './types';
-import type { LogField } from '../plans/types';
+import { builtInExercise } from '../exercises/library';
 import { SetNumberField } from './SetNumberField';
 import { stepDraft, stepperSpec } from './stepDraft';
-import { fieldLabel, parseSetDraft, setDraft, type SetDraftEntry, type Units } from './workoutForm';
+import { PlateCalculator } from './PlateCalculator';
+import { logsSides } from './sides';
+import {
+  fieldLabel,
+  parseSetDraft,
+  setDraft,
+  type DraftField,
+  type SetDraftEntry,
+  type Units,
+} from './workoutForm';
+const BAR_EQUIPMENT = ['barbell', 'e-z curl bar'];
+
 export function SetForm({
   exercise,
   initial,
@@ -26,6 +37,13 @@ export function SetForm({
   savedDraft?: SetDraftEntry;
   onDraftChange?: (entry: SetDraftEntry) => void;
 }) {
+  const sides = logsSides(exercise.logFields);
+  const usesBar =
+    !sides && BAR_EQUIPMENT.includes(builtInExercise(exercise.exerciseId)?.equipment ?? '');
+  const shownFields = exercise.logFields.flatMap((field): DraftField[] => {
+    if (field === 'sides') return [];
+    return field === 'reps' && sides ? ['repsLeft', 'repsRight'] : [field];
+  });
   const [original] = useState(savedDraft?.original ?? initial);
   const [draft, setDraftState] = useState(() => savedDraft?.draft ?? setDraft(original, units));
   const draftRef = useRef(draft);
@@ -37,7 +55,7 @@ export function SetForm({
     setDraftState(next);
     onDraftChange?.({ original, draft: next });
   }
-  function changeField(field: LogField, value: string) {
+  function changeField(field: DraftField, value: string) {
     change({ ...draftRef.current, [field]: value });
   }
   async function log() {
@@ -54,7 +72,7 @@ export function SetForm({
   }
   return (
     <>
-      {exercise.logFields.map((field) =>
+      {shownFields.map((field) =>
         field === 'done' ? (
           <Button
             key={field}
@@ -63,10 +81,14 @@ export function SetForm({
             disabled={busy}
             onPress={() => changeField('done', draftRef.current.done === 'true' ? 'false' : 'true')}
           />
-        ) : field === 'reps' || field === 'weight' ? (
+        ) : field === 'reps' ||
+          field === 'repsLeft' ||
+          field === 'repsRight' ||
+          field === 'weight' ? (
           <SetNumberField
             key={`${field}/${units}`}
             field={field}
+            perSide={sides}
             units={units}
             value={draft[field] ?? ''}
             busy={busy}
@@ -78,7 +100,7 @@ export function SetForm({
                   draftRef.current[field] ?? '',
                   direction,
                   increment,
-                  stepperSpec(field, units),
+                  stepperSpec(field === 'weight' ? 'weight' : 'reps', units),
                 ),
               )
             }
@@ -105,6 +127,14 @@ export function SetForm({
         disabled={busy}
         onPress={() => void log()}
       />
+      {usesBar && exercise.logFields.includes('weight') ? (
+        <PlateCalculator
+          weight={draft.weight ?? ''}
+          unit={units === 'imperial' ? 'lb' : 'kg'}
+          busy={busy}
+          apply={(weight) => changeField('weight', weight)}
+        />
+      ) : null}
     </>
   );
 }

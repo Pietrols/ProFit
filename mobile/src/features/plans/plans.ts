@@ -2,6 +2,7 @@ import type { Database, Sql } from '../../lib/db/database';
 import { randomId } from '../../lib/randomId';
 import { uuidv5 } from '../../lib/uuid';
 import { daysForShape } from './logic';
+import { validateProgression } from './progressionRules';
 import {
   LOG_FIELDS,
   type DayInput,
@@ -59,6 +60,17 @@ export function validatePlanExercise(input: PlanExerciseInput): string | null {
     new Set(input.logFields).size !== input.logFields.length
   )
     return 'Choose at least one unique log field.';
+  if (
+    input.targetWeightKg !== null &&
+    (!Number.isFinite(input.targetWeightKg) ||
+      input.targetWeightKg < 0 ||
+      input.targetWeightKg > 2000)
+  )
+    return 'Weight must be 0 to 2000 kg.';
+  const ruleError = input.progression ? validateProgression(input.progression) : null;
+  if (ruleError) return ruleError;
+  if (input.logFields.includes('sides') && !input.logFields.includes('reps'))
+    return 'Log reps to record left and right separately.';
   return null;
 }
 export function validateHabit(ids: string[]): string | null {
@@ -230,6 +242,8 @@ export async function savePlanExercise(
         target_distance_metres: input.targetDistanceMetres,
         rest_seconds: input.restSeconds,
         log_fields: JSON.stringify(input.logFields),
+        target_weight_kg: input.targetWeightKg,
+        progression: input.progression ? JSON.stringify(input.progression) : null,
       },
       now,
     );
@@ -241,9 +255,15 @@ export async function listPlanExercises(
   userId: string,
   dayId: string,
 ): Promise<PlanExercise[]> {
-  const rows = await db.all<Omit<PlanExercise, 'logFields'> & { logFields: string }>(
+  const rows = await db.all<
+    Omit<PlanExercise, 'logFields' | 'progression'> & {
+      logFields: string;
+      progression: string | null;
+    }
+  >(
     `SELECT e.id, e.day_id AS dayId, e.exercise_id AS exerciseId, e.position, e.sets, e.target_reps AS targetReps,
-    e.target_time_seconds AS targetTimeSeconds, e.target_distance_metres AS targetDistanceMetres, e.rest_seconds AS restSeconds, e.log_fields AS logFields
+    e.target_time_seconds AS targetTimeSeconds, e.target_distance_metres AS targetDistanceMetres, e.rest_seconds AS restSeconds, e.log_fields AS logFields,
+    e.target_weight_kg AS targetWeightKg, e.progression
     FROM plan_exercises e JOIN plan_days d ON d.id = e.day_id AND d.user_id = e.user_id JOIN plans p ON p.id = d.plan_id AND p.user_id = d.user_id
     WHERE e.user_id = ? AND e.day_id = ? AND e.deleted_at IS NULL AND d.deleted_at IS NULL AND p.deleted_at IS NULL ORDER BY e.position, e.id`,
     [userId, dayId],
@@ -251,6 +271,9 @@ export async function listPlanExercises(
   return rows.map((row) => ({
     ...row,
     logFields: JSON.parse(row.logFields) as PlanExercise['logFields'],
+    progression: row.progression
+      ? (JSON.parse(row.progression) as PlanExercise['progression'])
+      : null,
   }));
 }
 async function tombstone(tx: Sql, table: string, userId: string, id: string, now: Date) {

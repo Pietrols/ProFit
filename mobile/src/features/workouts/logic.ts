@@ -2,6 +2,7 @@ import { scaleTargets, type Completion } from '../plans/logic';
 import type { Difficulty, Plan, PlanDay, PlanExercise, Targets } from '../plans/types';
 import { setLogId } from './identity';
 import { latestRecords } from './recordOrder';
+import { isComplete, logsSides, sameSides, totalReps } from './sides';
 import { validateStableSetRecord } from './structureModel';
 import type { WorkoutResult } from './structureTypes';
 import {
@@ -32,7 +33,7 @@ const validLog = (s: WorkoutResult) =>
   ('itemId' in s
     ? validateStableSetRecord(s) === null
     : !('side' in s) && !('targetsAtPerformance' in s) && validateSet(setInput(s)) === null) &&
-  s.values.done !== false;
+  isComplete(s);
 
 export function sessionSnapshot(
   plan: Plan,
@@ -63,6 +64,7 @@ export function sessionSnapshot(
             targetTimeSeconds: e.targetTimeSeconds,
             targetDistanceMetres: e.targetDistanceMetres,
             logFields: [...e.logFields],
+            targetWeightKg: e.targetWeightKg,
           };
         }),
   };
@@ -149,7 +151,12 @@ export function prefillFromSets(
   history: readonly ExerciseSet[],
 ): SetValues {
   const previous = history
-    .filter((s) => s.exerciseId === exercise.exerciseId && validLog(s.log))
+    .filter(
+      (s) =>
+        s.exerciseId === exercise.exerciseId &&
+        validLog(s.log) &&
+        sameSides(s.log, { ...exercise, values: {} }),
+    )
     .sort((a, b) => chronological(b.log, a.log));
   const result: SetValues = {};
   const preferred = {
@@ -157,7 +164,7 @@ export function prefillFromSets(
     time: targets.targetTimeSeconds,
     distance: targets.targetDistanceMetres,
     rest: exercise.restSeconds,
-    weight: null,
+    weight: exercise.targetWeightKg ?? null,
   };
   for (const field of ['reps', 'weight', 'time', 'distance', 'rest'] as const) {
     if (!exercise.logFields.includes(field)) continue;
@@ -165,6 +172,10 @@ export function prefillFromSets(
       preferred[field] ??
       previous.find((s) => s.log.values[field] !== undefined)?.log.values[field];
     if (value !== undefined && value !== null) result[field] = value;
+  }
+  if (logsSides(exercise.logFields) && result.reps !== undefined) {
+    result.repsLeft = result.reps;
+    result.repsRight = result.reps;
   }
   return result;
 }
@@ -188,6 +199,7 @@ export function personalRecords(
   const previous = previousLogs.filter(
     (s) =>
       s.exerciseId === candidate.exerciseId &&
+      sameSides(s.log, candidate.log) &&
       validLog(s.log) &&
       chronological(s.log, candidate.log) < 0,
   );
@@ -234,7 +246,7 @@ export function sessionVolume(
 export function performedVolume(logs: readonly WorkoutResult[]): number {
   return logs
     .filter(validLog)
-    .reduce((total, log) => total + (log.values.weight ?? 0) * (log.values.reps ?? 0), 0);
+    .reduce((total, log) => total + (log.values.weight ?? 0) * totalReps(log), 0);
 }
 export function sessionResults(
   session: Stored<WorkoutSession>,

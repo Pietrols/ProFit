@@ -1,9 +1,9 @@
-import type { PgTable } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 import {
   customExercises,
   dailyHabit,
   exerciseFavourites,
+  habitLogs,
   planDays,
   planExercises,
   plans,
@@ -12,8 +12,17 @@ import {
   weightEntries,
   workoutSessions,
 } from '../db/schema.js';
+import { define, syncWire } from './define.js';
+import { nutritionCollections } from './nutrition.js';
 import { sessionItemRecord, workoutSetRecord } from './workoutStructure.js';
-import { calendarDate, exerciseId, exerciseTargetFields, name, syncFields } from './wireFields.js';
+import {
+  calendarDate,
+  exerciseId,
+  exerciseTargetFields,
+  name,
+  syncFields,
+  targetWeightKg,
+} from './wireFields.js';
 import { workoutSessionRecord, workoutSnapshot } from './workoutSchemas.js';
 export { setLogRecord, workoutSessionRecord, workoutSnapshot } from './workoutSchemas.js';
 export { LOG_FIELDS } from './wireFields.js';
@@ -108,12 +117,35 @@ export const planDayRecord = z.strictObject({
   name,
   restDay: z.boolean(),
 });
+const reps = z.number().int().min(1).max(1000).nullable();
+export const progressionRule = z
+  .strictObject({
+    rule: z.enum(['weight', 'range', 'time']),
+    step: z.number().min(0).max(600), // kg for load, seconds for time
+    repMin: reps,
+    repMax: reps,
+  })
+  .refine(
+    (p) =>
+      p.rule === 'range'
+        ? p.repMin !== null && p.repMax !== null && p.repMin < p.repMax
+        : p.step > 0 && p.repMin === null && p.repMax === null,
+    'a range needs a lower and upper rep count, other rules need a step',
+  );
 export const planExerciseRecord = z.strictObject({
   ...syncFields,
   dayId: z.uuid(),
   exerciseId,
   position,
   ...exerciseTargetFields,
+  targetWeightKg: targetWeightKg.default(null),
+  progression: progressionRule.nullable().default(null),
+});
+export const habitLogRecord = z.strictObject({
+  ...syncFields,
+  date: calendarDate,
+  targetIds: z.array(exerciseId).min(1).max(100),
+  doneIds: z.array(exerciseId).max(100),
 });
 export const habitRecord = z.strictObject({
   ...syncFields,
@@ -123,27 +155,6 @@ export const habitRecord = z.strictObject({
 export type WeightRecord = z.infer<typeof weightRecord>;
 export type CustomExerciseRecord = z.infer<typeof customExerciseRecord>;
 export type FavouriteRecord = z.infer<typeof favouriteRecord>;
-
-type SyncRow = { id: string; updatedAt: Date; deletedAt: Date | null };
-
-export type CollectionSpec<R, Row extends SyncRow> = {
-  table: PgTable;
-  schema: z.ZodType<R>;
-  // Wire record -> table columns (without the sync columns, which the service fills in).
-  toRow: (record: R) => Record<string, unknown>;
-  // Table row -> wire record.
-  toWire: (row: Row) => R;
-};
-
-const syncWire = (row: SyncRow) => ({
-  id: row.id,
-  updatedAt: row.updatedAt.toISOString(),
-  deletedAt: row.deletedAt ? row.deletedAt.toISOString() : null,
-});
-
-function define<R, Row extends SyncRow>(spec: CollectionSpec<R, Row>) {
-  return spec;
-}
 
 export const collections = {
   workout_sessions: define({
@@ -270,6 +281,8 @@ export const collections = {
       targetDistanceMetres: r.targetDistanceMetres,
       restSeconds: r.restSeconds,
       logFields: r.logFields,
+      targetWeightKg: r.targetWeightKg,
+      progression: r.progression,
     }),
     toWire: (row: typeof planExercises.$inferSelect) => ({
       ...syncWire(row),
@@ -286,6 +299,19 @@ export const collections = {
       >['targetDistanceMetres'],
       restSeconds: row.restSeconds as z.infer<typeof planExerciseRecord>['restSeconds'],
       logFields: row.logFields as z.infer<typeof planExerciseRecord>['logFields'],
+      targetWeightKg: row.targetWeightKg,
+      progression: row.progression as z.infer<typeof planExerciseRecord>['progression'],
+    }),
+  }),
+  habit_logs: define({
+    table: habitLogs,
+    schema: habitLogRecord,
+    toRow: (r) => ({ date: r.date, targetIds: r.targetIds, doneIds: r.doneIds }),
+    toWire: (row: typeof habitLogs.$inferSelect) => ({
+      ...syncWire(row),
+      date: row.date,
+      targetIds: row.targetIds,
+      doneIds: row.doneIds,
     }),
   }),
   daily_habit: define({
@@ -342,6 +368,7 @@ export const collections = {
       exerciseId: row.exerciseId,
     }),
   }),
+  ...nutritionCollections,
 };
 
 export type CollectionName = keyof typeof collections;

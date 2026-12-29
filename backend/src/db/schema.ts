@@ -9,6 +9,7 @@ import {
   pgEnum,
   pgSequence,
   pgTable,
+  primaryKey,
   real,
   smallint,
   text,
@@ -29,6 +30,8 @@ export const EXPERIENCE_LEVELS = ['beginner', 'intermediate', 'advanced'] as con
 export const TRAINING_PLACES = ['home', 'gym', 'both'] as const;
 export const SEXES = ['female', 'male'] as const;
 export const UNIT_SYSTEMS = ['metric', 'imperial'] as const;
+export const NUTRITION_DEPTHS = ['simple', 'standard', 'detailed'] as const;
+export const COACH_TONES = ['friendly', 'direct', 'calm'] as const;
 export const ONBOARDING_STATUSES = ['pending', 'completed', 'skipped'] as const;
 
 export const goalEnum = pgEnum('goal', GOALS);
@@ -70,6 +73,12 @@ export const profiles = pgTable('profiles', {
   heightCm: real('height_cm'),
   daysPerWeek: smallint('days_per_week'),
   limitations: text('limitations'),
+  nutritionDepth: text('nutrition_depth', { enum: NUTRITION_DEPTHS }).notNull().default('simple'),
+  // The user's own daily calories. Null means the app works one out from the profile.
+  calorieTarget: integer('calorie_target'),
+  // Off until the user has read what is shared with the AI provider and turned it on.
+  coachEnabled: boolean('coach_enabled').notNull().default(false),
+  coachTone: text('coach_tone', { enum: COACH_TONES }).notNull().default('friendly'),
   onboardingStatus: onboardingStatusEnum('onboarding_status').notNull().default('pending'),
   ...timestamps,
 });
@@ -207,6 +216,8 @@ export const planExercises = pgTable(
     targetDistanceMetres: doublePrecision('target_distance_metres'),
     restSeconds: integer('rest_seconds').notNull(),
     logFields: text('log_fields').array().notNull(),
+    targetWeightKg: doublePrecision('target_weight_kg'),
+    progression: jsonb('progression'),
   },
   (t) => [index('plan_exercises_user_version_idx').on(t.userId, t.version)],
 );
@@ -217,6 +228,67 @@ export const dailyHabit = pgTable(
     exerciseIds: text('exercise_ids').array().notNull(),
   },
   (t) => [index('daily_habit_user_version_idx').on(t.userId, t.version)],
+);
+
+// What was ticked off on one day. The phone derives the id from user and date.
+export const habitLogs = pgTable(
+  'habit_logs',
+  {
+    ...syncColumns,
+    date: date('date', { mode: 'string' }).notNull(),
+    targetIds: text('target_ids').array().notNull(),
+    doneIds: text('done_ids').array().notNull(),
+  },
+  (t) => [index('habit_logs_user_version_idx').on(t.userId, t.version)],
+);
+
+// Nutrients for one serving. Null means unknown, which is not the same as zero.
+const nutrientColumns = {
+  kcal: doublePrecision('kcal').notNull(),
+  proteinG: doublePrecision('protein_g'),
+  carbsG: doublePrecision('carbs_g'),
+  fatG: doublePrecision('fat_g'),
+  fibreG: doublePrecision('fibre_g'),
+  sodiumMg: doublePrecision('sodium_mg'),
+};
+
+export const usualFoods = pgTable(
+  'usual_foods',
+  {
+    ...syncColumns,
+    name: text('name').notNull(),
+    serving: text('serving').notNull(),
+    ...nutrientColumns,
+  },
+  (t) => [index('usual_foods_user_version_idx').on(t.userId, t.version)],
+);
+
+// An entry copies its food, so later edits to a usual food never change a logged day.
+export const mealEntries = pgTable(
+  'meal_entries',
+  {
+    ...syncColumns,
+    date: date('date', { mode: 'string' }).notNull(),
+    meal: text('meal').notNull(),
+    name: text('name').notNull(),
+    serving: text('serving').notNull(),
+    quantity: doublePrecision('quantity').notNull(),
+    ...nutrientColumns,
+    usualFoodId: uuid('usual_food_id'),
+    source: text('source').notNull(),
+    loggedAt: timestamp('logged_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [index('meal_entries_user_version_idx').on(t.userId, t.version)],
+);
+
+export const waterDays = pgTable(
+  'water_days',
+  {
+    ...syncColumns,
+    date: date('date', { mode: 'string' }).notNull(),
+    millilitres: integer('millilitres').notNull(),
+  },
+  (t) => [index('water_days_user_version_idx').on(t.userId, t.version)],
 );
 
 // Snapshots keep history independent of later plan edits. References remain soft for sync.
@@ -268,4 +340,150 @@ export const sessionItems = pgTable(
     exercise: jsonb('exercise').notNull(),
   },
   (t) => [index('session_items_user_version_idx').on(t.userId, t.version)],
+);
+
+// Community tables are server-only: they are read online and never synced to phones.
+// No row, or is_public false, means the person cannot be found by anyone else.
+export const communityProfiles = pgTable('community_profiles', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  isPublic: boolean('is_public').notNull().default(false),
+  showGoal: boolean('show_goal').notNull().default(false),
+  bio: text('bio').notNull().default(''),
+  photoId: uuid('photo_id').references(() => media.id, { onDelete: 'set null' }),
+  // When the person agreed to the community rules. Needed before a profile can be public.
+  rulesAcceptedAt: timestamp('rules_accepted_at', { withTimezone: true }),
+  // Set by a moderator: hides the person and stops them going public again.
+  removedAt: timestamp('removed_at', { withTimezone: true }),
+  ...timestamps,
+});
+
+// A frozen copy of a plan or one workout. The phone makes the id, so a retry never posts twice.
+export const shares = pgTable(
+  'shares',
+  {
+    id: uuid('id').primaryKey(),
+    authorId: uuid('author_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: ['plan', 'workout'] }).notNull(),
+    title: text('title').notNull(),
+    note: text('note').notNull(),
+    content: jsonb('content').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, precision: 3 }).notNull(),
+  },
+  (t) => [
+    index('shares_created_idx').on(t.createdAt, t.id),
+    index('shares_author_idx').on(t.authorId, t.createdAt),
+  ],
+);
+
+// The photos a share lets other people read.
+export const shareMedia = pgTable(
+  'share_media',
+  {
+    shareId: uuid('share_id')
+      .notNull()
+      .references(() => shares.id, { onDelete: 'cascade' }),
+    mediaId: uuid('media_id')
+      .notNull()
+      .references(() => media.id, { onDelete: 'cascade' }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.shareId, t.mediaId] }),
+    index('share_media_media_idx').on(t.mediaId),
+  ],
+);
+
+export const shareLikes = pgTable(
+  'share_likes',
+  {
+    shareId: uuid('share_id')
+      .notNull()
+      .references(() => shares.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.shareId, t.userId] }),
+    index('share_likes_user_idx').on(t.userId),
+  ],
+);
+
+export const follows = pgTable(
+  'follows',
+  {
+    followerId: uuid('follower_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    followedId: uuid('followed_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.followerId, t.followedId] }),
+    index('follows_followed_idx').on(t.followedId),
+  ],
+);
+
+// How many coach requests someone made on one UTC day. Holds no content.
+export const coachUsage = pgTable(
+  'coach_usage',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    day: date('day', { mode: 'string' }).notNull(),
+    requests: integer('requests').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day] })],
+);
+
+// Two people who should not see each other. It works in both directions, whoever made it.
+export const blocks = pgTable(
+  'blocks',
+  {
+    blockerId: uuid('blocker_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    blockedId: uuid('blocked_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.blockerId, t.blockedId] }),
+    index('blocks_blocked_idx').on(t.blockedId),
+  ],
+);
+
+export const REPORT_KINDS = ['share', 'person', 'coach'] as const;
+export const REPORT_REASONS = ['offensive', 'unsafe', 'spam', 'other'] as const;
+
+// Something a user flagged. excerpt is what it said at the time, so it can still be judged after the
+// author edits or deletes it.
+export const reports = pgTable(
+  'reports',
+  {
+    id: uuid('id').primaryKey(),
+    reporterId: uuid('reporter_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: REPORT_KINDS }).notNull(),
+    reason: text('reason', { enum: REPORT_REASONS }).notNull(),
+    note: text('note').notNull(),
+    excerpt: text('excerpt').notNull(),
+    shareId: uuid('share_id').references(() => shares.id, { onDelete: 'set null' }),
+    personId: uuid('person_id').references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('reports_open_idx').on(t.closedAt, t.createdAt),
+    index('reports_reporter_idx').on(t.reporterId, t.createdAt),
+  ],
 );
