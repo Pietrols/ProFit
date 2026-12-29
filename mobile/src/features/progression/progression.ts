@@ -70,7 +70,8 @@ export function metTarget(exposure: Exposure, rule: Progression['rule']): boolea
 const target = (value: PlanTargets, rule: Progression['rule']) =>
   rule === 'time' ? value.targetTimeSeconds : value.targetReps;
 const list = (values: (number | null)[]) => values.map((value) => value ?? 'none').join(', ');
-const setsWord = (count: number) => (count === 1 ? 'Your set' : `All ${count} sets`);
+const setsWord = (count: number) =>
+  count === 1 ? 'Your set' : count === 2 ? 'Both sets' : `All ${count} sets`;
 
 export function suggestNext(
   exercise: PlanTargets & Pick<PlanExercise, 'progression'>,
