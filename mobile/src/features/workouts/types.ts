@@ -28,6 +28,8 @@ export type SessionInput = {
 export type WorkoutSession = SessionInput & { id: string; updatedAt: string };
 export type SetValues = {
   reps?: number;
+  repsLeft?: number;
+  repsRight?: number;
   weight?: number;
   time?: number;
   distance?: number;

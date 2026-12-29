@@ -370,4 +370,16 @@ describe('workout wire validation', () => {
     ])
       expect(setLogRecord.safeParse({ ...set(), ...patch }).success).toBe(true);
   });
+
+  it('accepts left and right reps only when reps is the lower side', () => {
+    const logFields = ['reps', 'weight', 'sides'];
+    const check = (values: object, fields = logFields) =>
+      setLogRecord.safeParse({ ...set(), logFields: fields, values }).success;
+    expect(check({ repsLeft: 10, repsRight: 8, reps: 8, weight: 20 })).toBe(true);
+    expect(check({ repsLeft: 10, weight: 20 })).toBe(true);
+    expect(check({ repsLeft: 10, repsRight: 8, reps: 10 })).toBe(false);
+    expect(check({ repsLeft: 10, reps: 10 })).toBe(false);
+    expect(check({ repsLeft: 10, repsRight: 8, reps: 8 }, ['reps', 'weight'])).toBe(false);
+    expect(check({ weight: 20 }, ['weight', 'sides'])).toBe(false);
+  });
 });
