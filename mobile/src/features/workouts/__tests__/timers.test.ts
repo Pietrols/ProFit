@@ -177,3 +177,14 @@ describe('timestamp timers', () => {
     expect(formatTimer(NaN)).toBe('0:00');
   });
 });
+
+describe('a sleeping phone', () => {
+  it('shows ten minutes left after a 20 minute timer sleeps for ten', () => {
+    const running = startTimer({ mode: 'rest', seconds: 1200 }, 0, 'a');
+    expect(timerView(running, 600_000).remainingMs).toBe(600_000);
+    const paused = pauseTimer(running, 300_000);
+    expect(timerView(paused, 900_000).remainingMs).toBe(900_000);
+    expect(restDeadline(paused, 900_000)).toBeNull();
+    expect(restDeadline(resumeTimer(paused, 900_000), 900_000)).toBe(1_800_000);
+  });
+});

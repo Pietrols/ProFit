@@ -54,9 +54,7 @@ export function createRestAlerts(port: RestPort, now = Date.now) {
         const intent = restAlertIntent(timer, null, now());
         if (!intent.schedule) return;
         if (!(await port.permitted()))
-          throw new Error(
-            'Background alerts are off. Enable rest alerts or check notification settings.',
-          );
+          throw new Error('Rest alerts are off. Turn on alerts to hear when your rest ends.');
         if (!current() || intent.schedule.at <= now()) return;
         const id = await port.schedule({ ...intent.schedule, user, session });
         if (!current()) await port.cancel(id);
