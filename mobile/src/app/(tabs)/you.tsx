@@ -72,6 +72,18 @@ export default function YouScreen() {
         </View>
       </Card>
 
+      <Card>
+        <AppText variant="label" color="text2">
+          Reminders
+        </AppText>
+        <AppText color="text2">Training, meals, streaks and a weekly look back.</AppText>
+        <Button
+          label="Set reminders"
+          variant="secondary"
+          onPress={() => router.push('/reminders')}
+        />
+      </Card>
+
       <SignOutCard />
     </Screen>
   );

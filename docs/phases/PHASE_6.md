@@ -57,3 +57,13 @@ stops hearing from it after a week.
 ## Not in this phase
 
 Charts (Phase 8), coach check-ins (Phase 10), push notifications from the server.
+
+## Summary, 29 December 2026
+
+Built as planned. The done-when scenario was run in the real web export: a full Push session with
+every set on target suggested 62.5 kg after 60 kg with its reason, and Home moved on to Pull.
+Streak rules are covered by calendar-day tests, including missed days, rest days, schedule changes
+and month ends. Decisions: D61 to D63.
+
+**Needs a real phone:** reminder delivery, tapping a reminder, and permission prompts. These are in
+`docs/PHONE_TEST.md`.

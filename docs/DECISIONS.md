@@ -631,3 +631,27 @@ are stored per phone and do not sync. Changing the weight always needs a tap.
 expo-notifications schedules an exact alarm when Android allows it and an inexact one otherwise,
 and offers no way to read which. The status therefore says alerts are on and where to allow alarms
 if they come late. It never claims that a rest alert will be exact.
+
+## D61. Progression is worked out from the log each time
+The next target is calculated from up to eight recent sessions of that plan day and never stored
+as a counter, so correcting an old set corrects the suggestion. A suggestion appears only while the
+plan still has the targets of the newest session: accepting it, or editing the plan by hand, makes
+it go quiet. The working weight is the lightest set of the session. Three sessions in a row short of
+the same target suggest about 10 percent less, rounded down to a whole step. "Easier today" sessions
+are ignored in both directions. "Not now" is remembered on that phone until the next session.
+New load exercises start with "add 2.5 kg", bodyweight ones with a five-rep range, holds with
+"add 5 seconds". All can be changed or switched off per exercise.
+
+## D62. What keeps a streak
+The training streak counts days with a completed workout. In a weekly plan every planned training
+day needs a workout; unplanned days are rest. That schedule is only enforced from the day it last
+changed, so switching days does not break a streak built on the old ones. In a cycle, or with no
+plan, two workouts may be up to `max(3, ceil(7 / days per week) + 1)` days apart (four days when
+the profile does not say). Recorded rest days hold the chain together and never add to it. Today
+cannot break a streak. The habit streak counts finished days in a row, up to today or yesterday.
+
+## D63. Reminders are planned a week ahead on the phone
+The phone holds the exact notifications for the next seven days and plans them again on every
+edit, sync and return to the app. That lets a reminder be skipped when its job is already done, with
+no server involved. After a week without opening the app they stop. Settings stay on the phone,
+because that is where they ring. All reminders start switched off.

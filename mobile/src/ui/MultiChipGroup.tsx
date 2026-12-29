@@ -14,7 +14,7 @@ type Props<T> = {
 };
 
 // Several choices from short options (muscles). Each chip turns on and off; the caller decides limits.
-export function MultiChipGroup<T extends string>({
+export function MultiChipGroup<T extends string | number>({
   label,
   options,
   values,
@@ -37,7 +37,7 @@ export function MultiChipGroup<T extends string>({
           const selected = values.includes(option.value);
           return (
             <Pressable
-              key={option.value}
+              key={String(option.value)}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: selected, disabled }}
               disabled={disabled}
