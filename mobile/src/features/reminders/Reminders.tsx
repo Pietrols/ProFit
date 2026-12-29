@@ -24,6 +24,7 @@ const DESTINATIONS: Record<ReminderKind, Href> = {
   meals: '/food',
   streak: '/',
   weekly: '/progress',
+  coach: '/',
 };
 
 type Value = {
@@ -41,6 +42,7 @@ export function Reminders({ children }: { children: ReactNode }) {
   const { syncing, pending } = useSyncStatus();
   const userId = auth.status === 'signedIn' ? auth.userId : null;
   const daysPerWeek = auth.status === 'signedIn' ? (auth.me?.profile.daysPerWeek ?? null) : null;
+  const coachOn = auth.status === 'signedIn' && !!auth.me?.profile.coachEnabled;
   const signedOut = auth.status === 'signedOut';
   const apply = useMemo(() => createReminderSync(reminderPort), []);
   const [loaded, setLoaded] = useState<{ user: string; settings: ReminderSettings } | null>(null);
@@ -67,13 +69,13 @@ export function Reminders({ children }: { children: ReactNode }) {
     if (!userId || !settings || syncing) return;
     let current = true;
     const now = new Date();
-    void readReminderState(db, userId, localDay(now), daysPerWeek)
+    void readReminderState(db, userId, localDay(now), { daysPerWeek, coachOn })
       .then((state) => (current ? apply(planReminders(settings, state, now)) : undefined))
       .catch(() => undefined); // The next change or return to the app tries again.
     return () => {
       current = false;
     };
-  }, [apply, daysPerWeek, db, pending, revision, settings, syncing, userId]);
+  }, [apply, coachOn, daysPerWeek, db, pending, revision, settings, syncing, userId]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {

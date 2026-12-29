@@ -12,6 +12,7 @@ export type ReminderState = {
   schedule: Schedule | null;
   trainedToday: boolean;
   mealsToday: boolean;
+  coachOn: boolean;
   training: Streak;
   habit: Streak;
 };
@@ -77,6 +78,15 @@ export function planReminders(
           'Your week in ProFit',
           'See what you trained and logged this week.',
         );
+  if (settings.coach.on && state.coachOn)
+    for (const day of days)
+      add(
+        'coach',
+        day,
+        settings.coach.time,
+        'Coach check-in',
+        'Ask the coach how your training is going.',
+      );
   return reminders.sort((a, b) => a.at - b.at || a.key.localeCompare(b.key));
 }
 

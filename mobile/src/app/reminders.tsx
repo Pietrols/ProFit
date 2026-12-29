@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AlertStatus } from '@/features/notifications/AlertStatus';
 import { askForAlerts } from '@/features/notifications/permission';
+import { useCoach } from '@/features/coach/useCoach';
 import { ReminderCard } from '@/features/reminders/ReminderCard';
 import { useReminders } from '@/features/reminders/Reminders';
 import type { ReminderKind, ReminderSettings } from '@/features/reminders/reminderSettings';
@@ -17,6 +18,7 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((label, index
 
 export default function RemindersScreen() {
   const { settings, save, replan } = useReminders();
+  const { enabled: coachOn } = useCoach();
   const [error, setError] = useState<string | null>(null);
   if (!settings) return <Screen title="Reminders">{null}</Screen>;
 
@@ -33,7 +35,7 @@ export default function RemindersScreen() {
       setError(e instanceof Error ? e.message : 'Could not save this reminder.');
     }
   }
-  const { workout, meals, streak, weekly } = settings;
+  const { workout, meals, streak, weekly, coach } = settings;
   return (
     <Screen title="Reminders">
       <Card>
@@ -95,6 +97,14 @@ export default function RemindersScreen() {
           onChange={(day) => day && void change('weekly', { day })}
         />
       </ReminderCard>
+      {coachOn ? (
+        <ReminderCard
+          label="Coach check-in"
+          hint="A daily nudge to ask how you are doing."
+          value={coach}
+          change={(patch) => void change('coach', patch)}
+        />
+      ) : null}
     </Screen>
   );
 }
