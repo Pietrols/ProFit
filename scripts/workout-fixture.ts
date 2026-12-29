@@ -42,7 +42,7 @@ export async function workoutFixture(auth = fixtureAuth, sessionId = fixtureSess
     restDay: false,
     exercises: [
       {
-        exerciseId: 'Barbell_Bench_Press',
+        exerciseId: 'Barbell_Bench_Press_-_Medium_Grip',
         name: 'Bench press',
         sets: 3,
         targetReps: 8,
@@ -62,7 +62,7 @@ export async function workoutFixture(auth = fixtureAuth, sessionId = fixtureSess
         logFields: ['reps', 'weight', 'RPE', 'notes'],
       },
       {
-        exerciseId: 'Barbell_Bench_Press',
+        exerciseId: 'Barbell_Bench_Press_-_Medium_Grip',
         name: 'Bench press',
         sets: 1,
         targetReps: 12,
