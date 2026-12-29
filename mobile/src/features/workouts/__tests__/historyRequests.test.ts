@@ -13,9 +13,9 @@ it('requests only historical fields that targets cannot supply and deduplicates 
   current.snapshot.exercises.push({ ...exercise });
   expect(prefillHistoryRequests(current)).toEqual([
     { exerciseId: exercise.exerciseId, field: 'weight', sides: false },
-    { exerciseId: exercise.exerciseId, field: 'reps' },
-    { exerciseId: exercise.exerciseId, field: 'time' },
-    { exerciseId: exercise.exerciseId, field: 'distance' },
+    { exerciseId: exercise.exerciseId, field: 'reps', sides: false },
+    { exerciseId: exercise.exerciseId, field: 'time', sides: false },
+    { exerciseId: exercise.exerciseId, field: 'distance', sides: false },
   ]);
   current.snapshot.exercises.forEach((e) => {
     e.targetTimeSeconds = 30;
